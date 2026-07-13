@@ -1,0 +1,105 @@
+[heading][color=#FFB432]Description[/color][/heading]
+Simple Loadscreen+ replaces Skyrim's loading screen setup at runtime.
+
+It can redirect every loading screen to one clean mesh and image, automatically choose between 16:9 and 21:9 layouts, remove loading tips, hide main-menu particle effects while the Loading Menu is open, and lock the loading screen model against mouse/controller movement.
+
+Everything is controlled through a commented INI file, and each feature can be toggled separately.
+
+[line]
+
+[heading][color=#FFB432]Features[/color][/heading]
+[list]
+[*]Optional single loading screen mesh for all load screens.[/*]
+[*]Automatic 16:9 and 21:9 aspect-ratio selection.[/*]
+[*]Optional custom model path through INI.[/*]
+[*]Optional loading tip removal.[/*]
+[*]Optional loading-menu particle hiding while keeping main menu particles working.[/*]
+[*]Optional loading screen input lock to prevent mouse/controller model movement.[/*]
+[/list]
+
+[line]
+
+[heading][color=#FFB432]Requirements[/color][/heading]
+[list]
+[*][url=https://skse.silverlock.org/]SKSE64[/url][/*]
+[*][url=https://www.nexusmods.com/skyrimspecialedition/mods/32444]Address Library for SKSE Plugins[/url][/*]
+[/list]
+
+[line]
+
+[heading][color=#FFB432]Installation[/color][/heading]
+Install with your mod manager like any normal Skyrim Special Edition mod.
+
+The mod should place these files under your game's [b]Data[/b] folder:
+
+[list]
+[*][b]SKSE\Plugins\simpleloadscreenplus.dll[/b][/*]
+[*][b]SKSE\Plugins\simpleloadscreenplus.ini[/b][/*]
+[*][b]meshes\loadscreen_16x9.nif[/b][/*]
+[*][b]meshes\loadscreen_21x9.nif[/b][/*]
+[*][b]textures\interface\loadscreen.dds[/b][/*]
+[/list]
+
+Launch the game through SKSE.
+
+[line]
+
+[heading][color=#FFB432]Configuration[/color][/heading]
+The INI is here:
+
+[b]Data\SKSE\Plugins\simpleloadscreenplus.ini[/b]
+
+Important options:
+
+[list]
+[*][b]OverrideLoadScreenModel[/b] - replace every loading screen model with the selected Simple Loadscreen+ model.[/*]
+[*][b]AspectMode[/b] - use [b]Auto[/b], [b]16x9[/b], [b]21x9[/b], or [b]Custom[/b].[/*]
+[*][b]DisableTips[/b] - remove loading screen tip text.[/*]
+[*][b]DisableLoadingMenuParticles[/b] - hide main-menu particle effects only while the Loading Menu is open.[/*]
+[*][b]LockLoadingScreenInput[/b] - prevent mouse/controller movement from moving the loading screen model.[/*]
+[/list]
+
+These features are independent. For example, you can set [b]OverrideLoadScreenModel = 0[/b] and still use [b]DisableTips = 1[/b], [b]DisableLoadingMenuParticles = 1[/b], or [b]LockLoadingScreenInput = 1[/b].
+
+[line]
+
+[heading][color=#FFB432]Aspect Ratio Support[/color][/heading]
+By default, [b]AspectMode = Auto[/b] detects your current resolution and selects the closest supported layout:
+
+[list]
+[*]16:9 displays use [b]meshes\loadscreen_16x9.nif[/b].[/*]
+[*]21:9 and wider ultrawide displays use [b]meshes\loadscreen_21x9.nif[/b].[/*]
+[/list]
+
+Both layouts use the same texture:
+
+[b]textures\interface\loadscreen.dds[/b]
+
+[line]
+
+[heading][color=#FFB432]Compatibility[/color][/heading]
+[list]
+[*]Compatible with normal load orders because it uses runtime SKSE changes instead of an ESP.[/*]
+[*]Other mods that replace individual loading screen records can still load, but this plugin can override their displayed model at runtime when [b]OverrideLoadScreenModel = 1[/b].[/*]
+[*]If you use a main menu replacer with different particle node names, edit [b]ParticleNodeNames[/b] in the INI.[/*]
+[*]Input lock modifies Loading Menu mouse/thumbstick input at runtime. Disable [b]LockLoadingScreenInput[/b] if another loading screen input mod handles this.[/*]
+[/list]
+
+[line]
+
+[heading][color=#FFB432]Troubleshooting[/color][/heading]
+[list]
+[*]If nothing changes in game, confirm you are launching through SKSE and that the DLL is in [b]Data\SKSE\Plugins[/b].[/*]
+[*]If the wrong aspect ratio appears, set [b]AspectMode[/b] manually to [b]16x9[/b] or [b]21x9[/b].[/*]
+[*]If a custom mesh does not appear, confirm the path is Data-relative and uses a valid NIF path.[/*]
+[*]If loading particles still appear, add the relevant node names to [b]ParticleNodeNames[/b].[/*]
+[*]If the loading model still moves from input, enable [b]InputLockDebugLogging[/b] and check which user events your setup emits.[/*]
+[/list]
+
+[line]
+
+[heading][color=#FFB432]Credits[/color][/heading]
+[list]
+[*][url=https://www.nexusmods.com/skyrimspecialedition/mods/45437]Iconic's Alduin's Wall Retexture[/url] by [b]Iconic[/b] - source artwork used for the loading screen image.[/*]
+[*][url=https://www.nexusmods.com/skyrimspecialedition/mods/169526]Loading Screen Locker[/url] by [b]cavy8[/b] - reference/inspiration for loading screen input locking behavior.[/*]
+[/list]
