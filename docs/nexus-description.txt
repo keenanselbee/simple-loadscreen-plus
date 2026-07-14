@@ -1,3 +1,7 @@
+[center][url=https://www.nexusmods.com/skyrimspecialedition/mods/185229][img width=150,height=108]https://staticdelivery.nexusmods.com/mods/1704/images/thumbnails/27633/27633-1783990102-413141784.png[/img][/url] [url=https://www.nexusmods.com/skyrimspecialedition/mods/184880][img width=150,height=108]https://staticdelivery.nexusmods.com/mods/1704/images/thumbnails/27633/27633-1783986974-194452550.png[/img][/url] [url=https://www.nexusmods.com/site/mods/2074][img width=150,height=108]https://staticdelivery.nexusmods.com/mods/1704/images/thumbnails/27633/27633-1783990712-896066535.png[/img][/url] [url=https://www.nexusmods.com/site/mods/2075][img width=150,height=108]https://staticdelivery.nexusmods.com/mods/1704/images/thumbnails/27633/27633-1783986946-763882428.png[/img][/url][/center]
+
+[line]
+
 [heading][color=#FFB432]Description[/color][/heading]
 Simple Loadscreen+ replaces Skyrim's loading screen setup at runtime.
 
@@ -80,6 +84,7 @@ Both layouts use the same texture:
 [heading][color=#FFB432]Compatibility[/color][/heading]
 [list]
 [*]Compatible with normal load orders because it uses runtime SKSE changes instead of an ESP.[/*]
+[*]Does not replace [b]Interface\LoadingMenu.swf[/b], so UI mods that edit the loading menu SWF can usually remain installed.[/*]
 [*]Other mods that replace individual loading screen records can still load, but this plugin can override their displayed model at runtime when [b]OverrideLoadScreenModel = 1[/b].[/*]
 [*]If you use a main menu replacer with different particle node names, edit [b]ParticleNodeNames[/b] in the INI.[/*]
 [*]Input lock modifies Loading Menu mouse/thumbstick input at runtime. Disable [b]LockLoadingScreenInput[/b] if another loading screen input mod handles this.[/*]
