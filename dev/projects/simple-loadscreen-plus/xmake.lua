@@ -1,10 +1,12 @@
+-- SPDX-License-Identifier: GPL-3.0-only
+
 set_xmakever('3.0.1')
 
 includes('lib/commonlibsse-ng')
 
 set_project('simple-loadscreen-plus')
 set_version('1.0.0')
-set_license('GPL-3.0')
+set_license('GPL-3.0-only')
 
 set_languages('c++23')
 set_warnings('allextra')

@@ -1,0 +1,16 @@
+Simple Loadscreen+ Licensing
+============================
+
+The Simple Loadscreen+ native plugin source code and build scripts are
+licensed under the GNU General Public License version 3.0 only
+(`GPL-3.0-only`). See `docs\license/GPL-3.0-only.txt` for the full license text.
+
+This GPL-3.0-only code license applies to:
+
+- `dev/projects/simple-loadscreen-plus/src/**`
+- `dev/projects/simple-loadscreen-plus/xmake.lua`
+- `dev/projects/simple-loadscreen-plus/xmake-requires.lock`
+
+Unless a file says otherwise, mod assets, images, documentation, screenshots,
+configuration examples, and other non-code content in this repository are not
+licensed under GPL-3.0-only.
