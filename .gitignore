@@ -1,1 +1,17 @@
 Simple Loadscreen+.code-workspace
+.codex-temp/
+
+# Local SKSE build environment. Keep only the Simple Loadscreen+ plugin project slice.
+dev/**
+!dev/
+!dev/projects/
+dev/projects/**
+!dev/projects/simple-loadscreen-plus/
+dev/projects/simple-loadscreen-plus/**
+!dev/projects/simple-loadscreen-plus/.gitignore
+!dev/projects/simple-loadscreen-plus/xmake.lua
+!dev/projects/simple-loadscreen-plus/xmake-requires.lock
+!dev/projects/simple-loadscreen-plus/src/
+!dev/projects/simple-loadscreen-plus/src/**
+!dev/projects/simple-loadscreen-plus/lib/
+dev/projects/simple-loadscreen-plus/lib/**

@@ -1,7 +1,7 @@
 AGENTS.md
 =========
 
-Simple Loadscreen+ is a Skyrim SE loading-screen mod with an intentionally symlinked SKSE plugin project.
+Simple Loadscreen+ is a Skyrim SE loading-screen mod with a tracked SKSE plugin source slice.
 
 
 Command Speed Rules
@@ -30,10 +30,10 @@ Working Rules
 - Prefer not to add functions whose body is only one line of code unless there is a good reason, such as matching an existing interface, naming a repeated concept, or improving readability at the call site.
 - Do not revert, overwrite, move, remove, or reformat unrelated user changes.
 - Do not create, edit, move, delete, or overwrite files outside the repository unless the user explicitly asks for a specific external path.
-- This repo intentionally uses `dev/projects/simple-loadscreen-plus` as a symlinked SKSE project. It currently resolves to `C:\Repositories\Iron Soul\dev\projects\simple-loadscreen-plus`.
-- Codex may edit and build files through that symlink only for Simple Loadscreen+ SKSE plugin work. Treat that resolved project as part of this repo's allowed working area for that purpose.
-- Do not edit, move, delete, stage, or commit other `C:\Repositories\Iron Soul` files, sibling projects, or Iron Soul mod files while working from this repo unless the user explicitly asks.
-- The symlink target is its own git repository. Inspect and report outer repo status and symlink-target status separately when native source changes are involved.
+- The Simple Loadscreen+ SKSE project lives at `dev/projects/simple-loadscreen-plus` and is tracked as normal content in this repo.
+- Track only the native project slice needed by this repo: `dev/projects/simple-loadscreen-plus/.gitignore`, `xmake.lua`, `xmake-requires.lock`, and `src/**`.
+- Keep local build environment state, generated output, dependency checkouts, and third-party code under that project ignored, including `.xmake/`, `build/`, and `lib/**`.
+- `C:\Repositories\Iron Soul` may symlink to this project for shared build environment use. Do not edit, move, delete, stage, or commit Iron Soul files, sibling projects, or Iron Soul mod files while working from this repo unless the user explicitly asks.
 - Keep temporary output, scratch files, generated inspection data, and staging inside this repository, preferably under `.codex-temp`.
 - Treat reference, vendor, generated, and third-party directories as read-only unless the user or repository documentation explicitly says otherwise.
 - Read relevant project documentation before making nontrivial changes.
@@ -50,7 +50,7 @@ Shell Reliability
 - Prefer commands that set their working directory explicitly, such as `git -C <repo> ...`, when the repository path is known.
 - Do not assume relative paths resolve from the repository root unless the command sets location itself.
 - If a command unexpectedly lands outside the repository, stop and rerun it with an explicit repository path.
-- Treat `C:\Repositories\Simple Loadscreen+` as the outer repo root. Treat `C:\Repositories\Simple Loadscreen+\dev\projects\simple-loadscreen-plus` as the canonical SKSE project path, even though it resolves through a symlink.
+- Treat `C:\Repositories\Simple Loadscreen+` as the repo root. Treat `C:\Repositories\Simple Loadscreen+\dev\projects\simple-loadscreen-plus` as the canonical SKSE project path.
 
 
 Project Discovery
@@ -68,9 +68,9 @@ SKSE Plugin Build Automation
 ----------------------------
 
 - Use `tools/build-skse-plugin.ps1` for Simple Loadscreen+ SKSE plugin verification and DLL refresh.
-- The SKSE plugin source lives in `dev/projects/simple-loadscreen-plus/src` through the intentional symlink described above.
+- The SKSE plugin source lives in `dev/projects/simple-loadscreen-plus/src`.
 - The wrapper builds `dev/projects/simple-loadscreen-plus` target `simpleloadscreenplus`.
-- The wrapper may use shared xmake tooling and xmake package state from the symlink target's owning dev tree, currently `C:\Repositories\Iron Soul\dev\tools\xmake\xmake.exe` and `C:\Repositories\Iron Soul\dev\.xmake`. Do not otherwise modify Iron Soul files.
+- The wrapper may use shared xmake tooling and xmake package state from `C:\Repositories\Iron Soul\dev\tools\xmake\xmake.exe` and `C:\Repositories\Iron Soul\dev\.xmake`. Do not otherwise modify Iron Soul files.
 - Verify-only is the default wrapper mode and must not update `mod/SKSE/plugins/simpleloadscreenplus.dll`.
 - For completed native source changes, run `tools/build-skse-plugin.ps1 -RefreshRepoDll` after a successful verify build unless the user explicitly asks not to refresh the shipped DLL.
 - Refresh builds increment the SKSE plugin version in `dev/projects/simple-loadscreen-plus/xmake.lua` and the matching runtime log version in `dev/projects/simple-loadscreen-plus/src/plugin.h` before compiling.
