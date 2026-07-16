@@ -1,13 +1,13 @@
-[center][url=https://www.nexusmods.com/skyrimspecialedition/mods/185229][img width=150,height=108]https://staticdelivery.nexusmods.com/mods/1704/images/thumbnails/27633/27633-1783998805-479517253.png[/img][/url] [url=https://www.nexusmods.com/skyrimspecialedition/mods/184880][img width=150,height=108]https://staticdelivery.nexusmods.com/mods/1704/images/thumbnails/27633/27633-1783986974-194452550.png[/img][/url] [url=https://www.nexusmods.com/site/mods/2074][img width=150,height=108]https://staticdelivery.nexusmods.com/mods/1704/images/thumbnails/27633/27633-1784070067-1053981740.png[/img][/url] [url=https://www.nexusmods.com/site/mods/2075][img width=150,height=108]https://staticdelivery.nexusmods.com/mods/1704/images/thumbnails/27633/27633-1784070472-1952938379.png[/img][/url][/center]
+[center][url=https://www.nexusmods.com/skyrimspecialedition/mods/185229][img width=150,height=108]https://staticdelivery.nexusmods.com/mods/1704/images/thumbnails/27633/27633-1784194505-87167434.png[/img][/url] [url=https://www.nexusmods.com/skyrimspecialedition/mods/184880][img width=150,height=108]https://staticdelivery.nexusmods.com/mods/1704/images/thumbnails/27633/27633-1783986974-194452550.png[/img][/url] [url=https://www.nexusmods.com/site/mods/2074][img width=150,height=108]https://staticdelivery.nexusmods.com/mods/1704/images/thumbnails/27633/27633-1784070067-1053981740.png[/img][/url] [url=https://www.nexusmods.com/site/mods/2075][img width=150,height=108]https://staticdelivery.nexusmods.com/mods/1704/images/thumbnails/27633/27633-1784070472-1952938379.png[/img][/url][/center]
 
 [line]
 
 [heading][color=#FFB432]Description[/color][/heading]
-Simple Loadscreen+ replaces Skyrim's loading screen setup at runtime.
+Simple Load+ replaces Skyrim's loading screen setup at runtime through SKSE.
 
-It can redirect every loading screen to one clean mesh and image, automatically choose between 16:9 and 21:9 layouts, remove loading tips, hide main-menu particle effects while the Loading Menu is open, and lock the loading screen model against mouse/controller movement.
+It can redirect every loading screen to one clean mesh and image, automatically choose between 16:9 and 21:9 layouts, use a plain black loading screen model, remove loading tips, hide main-menu particle effects while the Loading Menu is open, lock the loading screen model against mouse/controller movement, and optionally pause on a black screen after load completion until user input.
 
-Everything is controlled through a commented INI file, and each feature can be toggled separately.
+The FOMOD installer generates a matching INI for common setups, and every feature can still be adjusted manually afterward.
 
 [line]
 
@@ -15,10 +15,13 @@ Everything is controlled through a commented INI file, and each feature can be t
 [list]
 [*]Optional single loading screen mesh for all load screens.[/*]
 [*]Automatic 16:9 and 21:9 aspect-ratio selection.[/*]
+[*]Optional black loading screen model while keeping the normal loading menu SWF untouched.[/*]
 [*]Optional custom model path through INI.[/*]
 [*]Optional loading tip removal.[/*]
 [*]Optional loading-menu particle hiding while keeping main menu particles working.[/*]
 [*]Optional loading screen input lock to prevent mouse/controller model movement.[/*]
+[*]Optional load-complete black pause that hides the loading UI and waits for a fresh keyboard, mouse, or controller button press.[/*]
+[*]FOMOD installer with generated INI presets for the main feature combinations.[/*]
 [/list]
 
 [line]
@@ -32,15 +35,26 @@ Everything is controlled through a commented INI file, and each feature can be t
 [line]
 
 [heading][color=#FFB432]Installation[/color][/heading]
-Install with your mod manager like any normal Skyrim Special Edition mod.
+Install with your mod manager like any normal Skyrim Special Edition mod. The included FOMOD walks through the main choices and writes the selected [b]simpleloadplus.ini[/b] preset for you.
+
+FOMOD choices:
+
+[list]
+[*][b]Loading Screen Model[/b] - auto-detect 16:9/21:9, force 16:9, force 21:9, use a black screen model, or keep existing vanilla/modded loading screens.[/*]
+[*][b]Loading Tips[/b] - remove or keep loading screen tip text.[/*]
+[*][b]Loading Menu Particles[/b] - hide or keep main-menu particle effects while the Loading Menu is open.[/*]
+[*][b]Loading Screen Input[/b] - lock or leave mouse/controller loading screen movement input.[/*]
+[*][b]After Loading Completes[/b] - close normally, or pause on a black screen until a fresh button/key press.[/*]
+[/list]
 
 The mod should place these files under your game's [b]Data[/b] folder:
 
 [list]
-[*][b]SKSE\Plugins\simpleloadscreenplus.dll[/b][/*]
-[*][b]SKSE\Plugins\simpleloadscreenplus.ini[/b][/*]
+[*][b]SKSE\Plugins\simpleloadplus.dll[/b][/*]
+[*][b]SKSE\Plugins\simpleloadplus.ini[/b][/*]
 [*][b]meshes\loadscreen_16x9.nif[/b][/*]
 [*][b]meshes\loadscreen_21x9.nif[/b][/*]
+[*][b]meshes\loadscreen_black.nif[/b][/*]
 [*][b]textures\interface\loadscreen.dds[/b][/*]
 [/list]
 
@@ -49,26 +63,27 @@ Launch the game through SKSE.
 [line]
 
 [heading][color=#FFB432]Configuration[/color][/heading]
-The INI is here:
+The FOMOD covers the common combinations. For manual changes, edit the INI here:
 
-[b]Data\SKSE\Plugins\simpleloadscreenplus.ini[/b]
+[b]Data\SKSE\Plugins\simpleloadplus.ini[/b]
 
 Important options:
 
 [list]
-[*][b]OverrideLoadScreenModel[/b] - replace every loading screen model with the selected Simple Loadscreen+ model.[/*]
-[*][b]AspectMode[/b] - use [b]Auto[/b], [b]16x9[/b], [b]21x9[/b], or [b]Custom[/b].[/*]
+[*][b]OverrideLoadScreenModel[/b] - replace every loading screen model with the selected Simple Load+ model.[/*]
+[*][b]LoadScreenMode[/b] - use [b]Auto[/b], [b]16x9[/b], [b]21x9[/b], [b]Custom[/b], or [b]Black[/b].[/*]
 [*][b]DisableTips[/b] - remove loading screen tip text.[/*]
 [*][b]DisableLoadingMenuParticles[/b] - hide main-menu particle effects only while the Loading Menu is open.[/*]
 [*][b]LockLoadingScreenInput[/b] - prevent mouse/controller movement from moving the loading screen model.[/*]
+[*][b]PauseOnLoadComplete[/b] - after loading finishes, hide the loading UI and wait on a black screen until a fresh keyboard key, mouse button, or controller button press. [b]SkipNewGame[/b] leaves New Game starts alone by default.[/*]
 [/list]
 
 These features are independent. For example, you can set [b]OverrideLoadScreenModel = 0[/b] and still use [b]DisableTips = 1[/b], [b]DisableLoadingMenuParticles = 1[/b], or [b]LockLoadingScreenInput = 1[/b].
 
 [line]
 
-[heading][color=#FFB432]Aspect Ratio Support[/color][/heading]
-By default, [b]AspectMode = Auto[/b] detects your current resolution and selects the closest supported layout:
+[heading][color=#FFB432]Load Screen Mode[/color][/heading]
+By default, [b]LoadScreenMode = Auto[/b] detects your current resolution and selects the closest supported layout:
 
 [list]
 [*]16:9 displays use [b]meshes\loadscreen_16x9.nif[/b].[/*]
@@ -79,6 +94,8 @@ Both layouts use the same texture:
 
 [b]textures\interface\loadscreen.dds[/b]
 
+Set [b]LoadScreenMode = Black[/b] to use [b]meshes\loadscreen_black.nif[/b] instead. This only replaces the load screen model; it does not replace or edit [b]Interface\LoadingMenu.swf[/b].
+
 [line]
 
 [heading][color=#FFB432]Compatibility[/color][/heading]
@@ -87,6 +104,7 @@ Both layouts use the same texture:
 [*]Does not replace [b]Interface\LoadingMenu.swf[/b], so UI mods that edit the loading menu SWF can usually remain installed.[/*]
 [*]Other mods that replace individual loading screen records can still load, but this plugin can override their displayed model at runtime when [b]OverrideLoadScreenModel = 1[/b].[/*]
 [*]If you use a main menu replacer with different particle node names, edit [b]ParticleNodeNames[/b] in the INI.[/*]
+[*]Load-complete pause holds the native Loading Menu open on a black screen and hides its SWF layer; it does not ship or replace a custom loading menu SWF, and it skips New Game starts by default.[/*]
 [*]Input lock modifies Loading Menu mouse/thumbstick input at runtime. Disable [b]LockLoadingScreenInput[/b] if another loading screen input mod handles this.[/*]
 [/list]
 
@@ -95,9 +113,12 @@ Both layouts use the same texture:
 [heading][color=#FFB432]Troubleshooting[/color][/heading]
 [list]
 [*]If nothing changes in game, confirm you are launching through SKSE and that the DLL is in [b]Data\SKSE\Plugins[/b].[/*]
-[*]If the wrong aspect ratio appears, set [b]AspectMode[/b] manually to [b]16x9[/b] or [b]21x9[/b].[/*]
+[*]If the black screen option does not appear, set [b]LoadScreenMode = Black[/b] and confirm [b]meshes\loadscreen_black.nif[/b] is installed.[/*]
+[*]If the wrong aspect ratio appears, set [b]LoadScreenMode[/b] manually to [b]16x9[/b] or [b]21x9[/b].[/*]
 [*]If a custom mesh does not appear, confirm the path is Data-relative and uses a valid NIF path.[/*]
 [*]If loading particles still appear, add the relevant node names to [b]ParticleNodeNames[/b].[/*]
+[*]If the game appears paused on a black screen after loading finishes, press a keyboard key, mouse button, or controller button, or disable [b]PauseOnLoadComplete[/b].[/*]
+[*]If you want the pause to also apply after starting a New Game, set [b]SkipNewGame = 0[/b].[/*]
 [*]If the loading model still moves from input, enable [b]InputLockDebugLogging[/b] and check which user events your setup emits.[/*]
 [/list]
 

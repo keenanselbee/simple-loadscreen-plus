@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<fomod>
+	<Name>Simple Load+</Name>
+	<Author>Keenan Selbee</Author>
+	<Version MachineVersion="1.3.8">1.3.8</Version>
+	<Description>Runtime SKSE loading screen replacement and cleanup options with generated INI choices.</Description>
+	<Website>https://www.nexusmods.com/skyrimspecialedition/mods/185229</Website>
+</fomod>

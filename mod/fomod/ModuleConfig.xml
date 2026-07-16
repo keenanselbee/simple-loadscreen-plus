@@ -1,0 +1,1120 @@
+<?xml version="1.0" encoding="utf-8"?>
+<config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://qconsulting.ca/fo3/ModConfig5.0.xsd">
+	<moduleName>Simple Load+</moduleName>
+	<moduleImage path="fomod\images\nexus-main.png" />
+	<requiredInstallFiles>
+		<file source="SKSE\Plugins\simpleloadplus.dll" destination="SKSE\Plugins\simpleloadplus.dll" priority="0" />
+		<file source="meshes\loadscreen_16x9.nif" destination="meshes\loadscreen_16x9.nif" priority="0" />
+		<file source="meshes\loadscreen_21x9.nif" destination="meshes\loadscreen_21x9.nif" priority="0" />
+		<file source="meshes\loadscreen_black.nif" destination="meshes\loadscreen_black.nif" priority="0" />
+		<file source="textures\interface\loadscreen.dds" destination="textures\interface\loadscreen.dds" priority="0" />
+		<file source="textures\interface\loadscreen_black.dds" destination="textures\interface\loadscreen_black.dds" priority="0" />
+	</requiredInstallFiles>
+	<installSteps order="Explicit">
+		<installStep name="Configuration Options">
+			<optionalFileGroups order="Explicit">
+				<group name="Loading Screen Model" type="SelectExactlyOne">
+					<plugins order="Explicit">
+						<plugin name="Auto - Detect Aspect Ratio">
+							<description>Automatically chooses the 16:9 or 21:9 loading screen model based on the current resolution.</description>
+							<conditionFlags>
+								<flag name="ModelMode">Auto</flag>
+							</conditionFlags>
+							<typeDescriptor>
+								<type name="Recommended" />
+							</typeDescriptor>
+						</plugin>
+						<plugin name="Force 16:9">
+							<description>Always uses the 16:9 loading screen model.</description>
+							<conditionFlags>
+								<flag name="ModelMode">Force16x9</flag>
+							</conditionFlags>
+							<typeDescriptor>
+								<type name="Optional" />
+							</typeDescriptor>
+						</plugin>
+						<plugin name="Force 21:9 Ultrawide">
+							<description>Always uses the 21:9 ultrawide loading screen model.</description>
+							<conditionFlags>
+								<flag name="ModelMode">Force21x9</flag>
+							</conditionFlags>
+							<typeDescriptor>
+								<type name="Optional" />
+							</typeDescriptor>
+						</plugin>
+						<plugin name="Black Screen">
+							<description>Uses the simple black loading screen model.</description>
+							<conditionFlags>
+								<flag name="ModelMode">Black</flag>
+							</conditionFlags>
+							<typeDescriptor>
+								<type name="Optional" />
+							</typeDescriptor>
+						</plugin>
+						<plugin name="Keep Existing Loading Screens">
+							<description>Leaves vanilla or modded loading screens alone.</description>
+							<conditionFlags>
+								<flag name="ModelMode">KeepExisting</flag>
+							</conditionFlags>
+							<typeDescriptor>
+								<type name="Optional" />
+							</typeDescriptor>
+						</plugin>
+					</plugins>
+				</group>
+				<group name="Loading Tips" type="SelectExactlyOne">
+					<plugins order="Explicit">
+						<plugin name="Remove Loading Tips">
+							<description>Removes loading screen tip text.</description>
+							<conditionFlags>
+								<flag name="Tips">Remove</flag>
+							</conditionFlags>
+							<typeDescriptor>
+								<type name="Recommended" />
+							</typeDescriptor>
+						</plugin>
+						<plugin name="Keep Loading Tips">
+							<description>Leaves loading screen tip text visible.</description>
+							<conditionFlags>
+								<flag name="Tips">Keep</flag>
+							</conditionFlags>
+							<typeDescriptor>
+								<type name="Optional" />
+							</typeDescriptor>
+						</plugin>
+					</plugins>
+				</group>
+				<group name="Loading Menu Particles" type="SelectExactlyOne">
+					<plugins order="Explicit">
+						<plugin name="Hide Loading Particles">
+							<description>Hides main menu particle effects while the Loading Menu is open.</description>
+							<conditionFlags>
+								<flag name="Particles">Hide</flag>
+							</conditionFlags>
+							<typeDescriptor>
+								<type name="Recommended" />
+							</typeDescriptor>
+						</plugin>
+						<plugin name="Keep Loading Particles">
+							<description>Leaves loading-menu particle effects alone.</description>
+							<conditionFlags>
+								<flag name="Particles">Keep</flag>
+							</conditionFlags>
+							<typeDescriptor>
+								<type name="Optional" />
+							</typeDescriptor>
+						</plugin>
+					</plugins>
+				</group>
+				<group name="Loading Screen Input" type="SelectExactlyOne">
+					<plugins order="Explicit">
+						<plugin name="Lock Loading Screen Input">
+							<description>Blocks mouse and controller movement from rotating or moving the loading screen model.</description>
+							<conditionFlags>
+								<flag name="InputLock">On</flag>
+							</conditionFlags>
+							<typeDescriptor>
+								<type name="Recommended" />
+							</typeDescriptor>
+						</plugin>
+						<plugin name="Leave Loading Screen Input Alone">
+							<description>Does not filter loading screen mouse or controller movement input.</description>
+							<conditionFlags>
+								<flag name="InputLock">Off</flag>
+							</conditionFlags>
+							<typeDescriptor>
+								<type name="Optional" />
+							</typeDescriptor>
+						</plugin>
+					</plugins>
+				</group>
+				<group name="After Loading Completes" type="SelectExactlyOne">
+					<plugins order="Explicit">
+						<plugin name="No Load Complete Pause">
+							<description>Closes the loading screen normally when loading finishes.</description>
+							<conditionFlags>
+								<flag name="LoadCompletionPause">Off</flag>
+							</conditionFlags>
+							<typeDescriptor>
+								<type name="Recommended" />
+							</typeDescriptor>
+						</plugin>
+						<plugin name="Pause On Load Complete">
+							<description>Keeps a black screen up after loading finishes until a fresh keyboard, mouse, or controller input.</description>
+							<conditionFlags>
+								<flag name="LoadCompletionPause">On</flag>
+							</conditionFlags>
+							<typeDescriptor>
+								<type name="Optional" />
+							</typeDescriptor>
+						</plugin>
+					</plugins>
+				</group>
+			</optionalFileGroups>
+		</installStep>
+	</installSteps>
+	<conditionalFileInstalls>
+		<patterns>
+			<pattern>
+				<dependencies operator="And">
+					<flagDependency flag="ModelMode" value="Auto" />
+					<flagDependency flag="Tips" value="Remove" />
+					<flagDependency flag="Particles" value="Hide" />
+					<flagDependency flag="LoadCompletionPause" value="Off" />
+					<flagDependency flag="InputLock" value="On" />
+				</dependencies>
+				<files>
+					<file source="fomod\files\ini\auto-remove-tips-hide-particles-pause-off-input-lock-on.ini" destination="SKSE\Plugins\simpleloadplus.ini" priority="1000" />
+				</files>
+			</pattern>
+			<pattern>
+				<dependencies operator="And">
+					<flagDependency flag="ModelMode" value="Auto" />
+					<flagDependency flag="Tips" value="Remove" />
+					<flagDependency flag="Particles" value="Hide" />
+					<flagDependency flag="LoadCompletionPause" value="Off" />
+					<flagDependency flag="InputLock" value="Off" />
+				</dependencies>
+				<files>
+					<file source="fomod\files\ini\auto-remove-tips-hide-particles-pause-off-input-lock-off.ini" destination="SKSE\Plugins\simpleloadplus.ini" priority="1000" />
+				</files>
+			</pattern>
+			<pattern>
+				<dependencies operator="And">
+					<flagDependency flag="ModelMode" value="Auto" />
+					<flagDependency flag="Tips" value="Remove" />
+					<flagDependency flag="Particles" value="Hide" />
+					<flagDependency flag="LoadCompletionPause" value="On" />
+					<flagDependency flag="InputLock" value="On" />
+				</dependencies>
+				<files>
+					<file source="fomod\files\ini\auto-remove-tips-hide-particles-pause-on-input-lock-on.ini" destination="SKSE\Plugins\simpleloadplus.ini" priority="1000" />
+				</files>
+			</pattern>
+			<pattern>
+				<dependencies operator="And">
+					<flagDependency flag="ModelMode" value="Auto" />
+					<flagDependency flag="Tips" value="Remove" />
+					<flagDependency flag="Particles" value="Hide" />
+					<flagDependency flag="LoadCompletionPause" value="On" />
+					<flagDependency flag="InputLock" value="Off" />
+				</dependencies>
+				<files>
+					<file source="fomod\files\ini\auto-remove-tips-hide-particles-pause-on-input-lock-off.ini" destination="SKSE\Plugins\simpleloadplus.ini" priority="1000" />
+				</files>
+			</pattern>
+			<pattern>
+				<dependencies operator="And">
+					<flagDependency flag="ModelMode" value="Auto" />
+					<flagDependency flag="Tips" value="Remove" />
+					<flagDependency flag="Particles" value="Keep" />
+					<flagDependency flag="LoadCompletionPause" value="Off" />
+					<flagDependency flag="InputLock" value="On" />
+				</dependencies>
+				<files>
+					<file source="fomod\files\ini\auto-remove-tips-keep-particles-pause-off-input-lock-on.ini" destination="SKSE\Plugins\simpleloadplus.ini" priority="1000" />
+				</files>
+			</pattern>
+			<pattern>
+				<dependencies operator="And">
+					<flagDependency flag="ModelMode" value="Auto" />
+					<flagDependency flag="Tips" value="Remove" />
+					<flagDependency flag="Particles" value="Keep" />
+					<flagDependency flag="LoadCompletionPause" value="Off" />
+					<flagDependency flag="InputLock" value="Off" />
+				</dependencies>
+				<files>
+					<file source="fomod\files\ini\auto-remove-tips-keep-particles-pause-off-input-lock-off.ini" destination="SKSE\Plugins\simpleloadplus.ini" priority="1000" />
+				</files>
+			</pattern>
+			<pattern>
+				<dependencies operator="And">
+					<flagDependency flag="ModelMode" value="Auto" />
+					<flagDependency flag="Tips" value="Remove" />
+					<flagDependency flag="Particles" value="Keep" />
+					<flagDependency flag="LoadCompletionPause" value="On" />
+					<flagDependency flag="InputLock" value="On" />
+				</dependencies>
+				<files>
+					<file source="fomod\files\ini\auto-remove-tips-keep-particles-pause-on-input-lock-on.ini" destination="SKSE\Plugins\simpleloadplus.ini" priority="1000" />
+				</files>
+			</pattern>
+			<pattern>
+				<dependencies operator="And">
+					<flagDependency flag="ModelMode" value="Auto" />
+					<flagDependency flag="Tips" value="Remove" />
+					<flagDependency flag="Particles" value="Keep" />
+					<flagDependency flag="LoadCompletionPause" value="On" />
+					<flagDependency flag="InputLock" value="Off" />
+				</dependencies>
+				<files>
+					<file source="fomod\files\ini\auto-remove-tips-keep-particles-pause-on-input-lock-off.ini" destination="SKSE\Plugins\simpleloadplus.ini" priority="1000" />
+				</files>
+			</pattern>
+			<pattern>
+				<dependencies operator="And">
+					<flagDependency flag="ModelMode" value="Auto" />
+					<flagDependency flag="Tips" value="Keep" />
+					<flagDependency flag="Particles" value="Hide" />
+					<flagDependency flag="LoadCompletionPause" value="Off" />
+					<flagDependency flag="InputLock" value="On" />
+				</dependencies>
+				<files>
+					<file source="fomod\files\ini\auto-keep-tips-hide-particles-pause-off-input-lock-on.ini" destination="SKSE\Plugins\simpleloadplus.ini" priority="1000" />
+				</files>
+			</pattern>
+			<pattern>
+				<dependencies operator="And">
+					<flagDependency flag="ModelMode" value="Auto" />
+					<flagDependency flag="Tips" value="Keep" />
+					<flagDependency flag="Particles" value="Hide" />
+					<flagDependency flag="LoadCompletionPause" value="Off" />
+					<flagDependency flag="InputLock" value="Off" />
+				</dependencies>
+				<files>
+					<file source="fomod\files\ini\auto-keep-tips-hide-particles-pause-off-input-lock-off.ini" destination="SKSE\Plugins\simpleloadplus.ini" priority="1000" />
+				</files>
+			</pattern>
+			<pattern>
+				<dependencies operator="And">
+					<flagDependency flag="ModelMode" value="Auto" />
+					<flagDependency flag="Tips" value="Keep" />
+					<flagDependency flag="Particles" value="Hide" />
+					<flagDependency flag="LoadCompletionPause" value="On" />
+					<flagDependency flag="InputLock" value="On" />
+				</dependencies>
+				<files>
+					<file source="fomod\files\ini\auto-keep-tips-hide-particles-pause-on-input-lock-on.ini" destination="SKSE\Plugins\simpleloadplus.ini" priority="1000" />
+				</files>
+			</pattern>
+			<pattern>
+				<dependencies operator="And">
+					<flagDependency flag="ModelMode" value="Auto" />
+					<flagDependency flag="Tips" value="Keep" />
+					<flagDependency flag="Particles" value="Hide" />
+					<flagDependency flag="LoadCompletionPause" value="On" />
+					<flagDependency flag="InputLock" value="Off" />
+				</dependencies>
+				<files>
+					<file source="fomod\files\ini\auto-keep-tips-hide-particles-pause-on-input-lock-off.ini" destination="SKSE\Plugins\simpleloadplus.ini" priority="1000" />
+				</files>
+			</pattern>
+			<pattern>
+				<dependencies operator="And">
+					<flagDependency flag="ModelMode" value="Auto" />
+					<flagDependency flag="Tips" value="Keep" />
+					<flagDependency flag="Particles" value="Keep" />
+					<flagDependency flag="LoadCompletionPause" value="Off" />
+					<flagDependency flag="InputLock" value="On" />
+				</dependencies>
+				<files>
+					<file source="fomod\files\ini\auto-keep-tips-keep-particles-pause-off-input-lock-on.ini" destination="SKSE\Plugins\simpleloadplus.ini" priority="1000" />
+				</files>
+			</pattern>
+			<pattern>
+				<dependencies operator="And">
+					<flagDependency flag="ModelMode" value="Auto" />
+					<flagDependency flag="Tips" value="Keep" />
+					<flagDependency flag="Particles" value="Keep" />
+					<flagDependency flag="LoadCompletionPause" value="Off" />
+					<flagDependency flag="InputLock" value="Off" />
+				</dependencies>
+				<files>
+					<file source="fomod\files\ini\auto-keep-tips-keep-particles-pause-off-input-lock-off.ini" destination="SKSE\Plugins\simpleloadplus.ini" priority="1000" />
+				</files>
+			</pattern>
+			<pattern>
+				<dependencies operator="And">
+					<flagDependency flag="ModelMode" value="Auto" />
+					<flagDependency flag="Tips" value="Keep" />
+					<flagDependency flag="Particles" value="Keep" />
+					<flagDependency flag="LoadCompletionPause" value="On" />
+					<flagDependency flag="InputLock" value="On" />
+				</dependencies>
+				<files>
+					<file source="fomod\files\ini\auto-keep-tips-keep-particles-pause-on-input-lock-on.ini" destination="SKSE\Plugins\simpleloadplus.ini" priority="1000" />
+				</files>
+			</pattern>
+			<pattern>
+				<dependencies operator="And">
+					<flagDependency flag="ModelMode" value="Auto" />
+					<flagDependency flag="Tips" value="Keep" />
+					<flagDependency flag="Particles" value="Keep" />
+					<flagDependency flag="LoadCompletionPause" value="On" />
+					<flagDependency flag="InputLock" value="Off" />
+				</dependencies>
+				<files>
+					<file source="fomod\files\ini\auto-keep-tips-keep-particles-pause-on-input-lock-off.ini" destination="SKSE\Plugins\simpleloadplus.ini" priority="1000" />
+				</files>
+			</pattern>
+			<pattern>
+				<dependencies operator="And">
+					<flagDependency flag="ModelMode" value="Force16x9" />
+					<flagDependency flag="Tips" value="Remove" />
+					<flagDependency flag="Particles" value="Hide" />
+					<flagDependency flag="LoadCompletionPause" value="Off" />
+					<flagDependency flag="InputLock" value="On" />
+				</dependencies>
+				<files>
+					<file source="fomod\files\ini\force-16x9-remove-tips-hide-particles-pause-off-input-lock-on.ini" destination="SKSE\Plugins\simpleloadplus.ini" priority="1000" />
+				</files>
+			</pattern>
+			<pattern>
+				<dependencies operator="And">
+					<flagDependency flag="ModelMode" value="Force16x9" />
+					<flagDependency flag="Tips" value="Remove" />
+					<flagDependency flag="Particles" value="Hide" />
+					<flagDependency flag="LoadCompletionPause" value="Off" />
+					<flagDependency flag="InputLock" value="Off" />
+				</dependencies>
+				<files>
+					<file source="fomod\files\ini\force-16x9-remove-tips-hide-particles-pause-off-input-lock-off.ini" destination="SKSE\Plugins\simpleloadplus.ini" priority="1000" />
+				</files>
+			</pattern>
+			<pattern>
+				<dependencies operator="And">
+					<flagDependency flag="ModelMode" value="Force16x9" />
+					<flagDependency flag="Tips" value="Remove" />
+					<flagDependency flag="Particles" value="Hide" />
+					<flagDependency flag="LoadCompletionPause" value="On" />
+					<flagDependency flag="InputLock" value="On" />
+				</dependencies>
+				<files>
+					<file source="fomod\files\ini\force-16x9-remove-tips-hide-particles-pause-on-input-lock-on.ini" destination="SKSE\Plugins\simpleloadplus.ini" priority="1000" />
+				</files>
+			</pattern>
+			<pattern>
+				<dependencies operator="And">
+					<flagDependency flag="ModelMode" value="Force16x9" />
+					<flagDependency flag="Tips" value="Remove" />
+					<flagDependency flag="Particles" value="Hide" />
+					<flagDependency flag="LoadCompletionPause" value="On" />
+					<flagDependency flag="InputLock" value="Off" />
+				</dependencies>
+				<files>
+					<file source="fomod\files\ini\force-16x9-remove-tips-hide-particles-pause-on-input-lock-off.ini" destination="SKSE\Plugins\simpleloadplus.ini" priority="1000" />
+				</files>
+			</pattern>
+			<pattern>
+				<dependencies operator="And">
+					<flagDependency flag="ModelMode" value="Force16x9" />
+					<flagDependency flag="Tips" value="Remove" />
+					<flagDependency flag="Particles" value="Keep" />
+					<flagDependency flag="LoadCompletionPause" value="Off" />
+					<flagDependency flag="InputLock" value="On" />
+				</dependencies>
+				<files>
+					<file source="fomod\files\ini\force-16x9-remove-tips-keep-particles-pause-off-input-lock-on.ini" destination="SKSE\Plugins\simpleloadplus.ini" priority="1000" />
+				</files>
+			</pattern>
+			<pattern>
+				<dependencies operator="And">
+					<flagDependency flag="ModelMode" value="Force16x9" />
+					<flagDependency flag="Tips" value="Remove" />
+					<flagDependency flag="Particles" value="Keep" />
+					<flagDependency flag="LoadCompletionPause" value="Off" />
+					<flagDependency flag="InputLock" value="Off" />
+				</dependencies>
+				<files>
+					<file source="fomod\files\ini\force-16x9-remove-tips-keep-particles-pause-off-input-lock-off.ini" destination="SKSE\Plugins\simpleloadplus.ini" priority="1000" />
+				</files>
+			</pattern>
+			<pattern>
+				<dependencies operator="And">
+					<flagDependency flag="ModelMode" value="Force16x9" />
+					<flagDependency flag="Tips" value="Remove" />
+					<flagDependency flag="Particles" value="Keep" />
+					<flagDependency flag="LoadCompletionPause" value="On" />
+					<flagDependency flag="InputLock" value="On" />
+				</dependencies>
+				<files>
+					<file source="fomod\files\ini\force-16x9-remove-tips-keep-particles-pause-on-input-lock-on.ini" destination="SKSE\Plugins\simpleloadplus.ini" priority="1000" />
+				</files>
+			</pattern>
+			<pattern>
+				<dependencies operator="And">
+					<flagDependency flag="ModelMode" value="Force16x9" />
+					<flagDependency flag="Tips" value="Remove" />
+					<flagDependency flag="Particles" value="Keep" />
+					<flagDependency flag="LoadCompletionPause" value="On" />
+					<flagDependency flag="InputLock" value="Off" />
+				</dependencies>
+				<files>
+					<file source="fomod\files\ini\force-16x9-remove-tips-keep-particles-pause-on-input-lock-off.ini" destination="SKSE\Plugins\simpleloadplus.ini" priority="1000" />
+				</files>
+			</pattern>
+			<pattern>
+				<dependencies operator="And">
+					<flagDependency flag="ModelMode" value="Force16x9" />
+					<flagDependency flag="Tips" value="Keep" />
+					<flagDependency flag="Particles" value="Hide" />
+					<flagDependency flag="LoadCompletionPause" value="Off" />
+					<flagDependency flag="InputLock" value="On" />
+				</dependencies>
+				<files>
+					<file source="fomod\files\ini\force-16x9-keep-tips-hide-particles-pause-off-input-lock-on.ini" destination="SKSE\Plugins\simpleloadplus.ini" priority="1000" />
+				</files>
+			</pattern>
+			<pattern>
+				<dependencies operator="And">
+					<flagDependency flag="ModelMode" value="Force16x9" />
+					<flagDependency flag="Tips" value="Keep" />
+					<flagDependency flag="Particles" value="Hide" />
+					<flagDependency flag="LoadCompletionPause" value="Off" />
+					<flagDependency flag="InputLock" value="Off" />
+				</dependencies>
+				<files>
+					<file source="fomod\files\ini\force-16x9-keep-tips-hide-particles-pause-off-input-lock-off.ini" destination="SKSE\Plugins\simpleloadplus.ini" priority="1000" />
+				</files>
+			</pattern>
+			<pattern>
+				<dependencies operator="And">
+					<flagDependency flag="ModelMode" value="Force16x9" />
+					<flagDependency flag="Tips" value="Keep" />
+					<flagDependency flag="Particles" value="Hide" />
+					<flagDependency flag="LoadCompletionPause" value="On" />
+					<flagDependency flag="InputLock" value="On" />
+				</dependencies>
+				<files>
+					<file source="fomod\files\ini\force-16x9-keep-tips-hide-particles-pause-on-input-lock-on.ini" destination="SKSE\Plugins\simpleloadplus.ini" priority="1000" />
+				</files>
+			</pattern>
+			<pattern>
+				<dependencies operator="And">
+					<flagDependency flag="ModelMode" value="Force16x9" />
+					<flagDependency flag="Tips" value="Keep" />
+					<flagDependency flag="Particles" value="Hide" />
+					<flagDependency flag="LoadCompletionPause" value="On" />
+					<flagDependency flag="InputLock" value="Off" />
+				</dependencies>
+				<files>
+					<file source="fomod\files\ini\force-16x9-keep-tips-hide-particles-pause-on-input-lock-off.ini" destination="SKSE\Plugins\simpleloadplus.ini" priority="1000" />
+				</files>
+			</pattern>
+			<pattern>
+				<dependencies operator="And">
+					<flagDependency flag="ModelMode" value="Force16x9" />
+					<flagDependency flag="Tips" value="Keep" />
+					<flagDependency flag="Particles" value="Keep" />
+					<flagDependency flag="LoadCompletionPause" value="Off" />
+					<flagDependency flag="InputLock" value="On" />
+				</dependencies>
+				<files>
+					<file source="fomod\files\ini\force-16x9-keep-tips-keep-particles-pause-off-input-lock-on.ini" destination="SKSE\Plugins\simpleloadplus.ini" priority="1000" />
+				</files>
+			</pattern>
+			<pattern>
+				<dependencies operator="And">
+					<flagDependency flag="ModelMode" value="Force16x9" />
+					<flagDependency flag="Tips" value="Keep" />
+					<flagDependency flag="Particles" value="Keep" />
+					<flagDependency flag="LoadCompletionPause" value="Off" />
+					<flagDependency flag="InputLock" value="Off" />
+				</dependencies>
+				<files>
+					<file source="fomod\files\ini\force-16x9-keep-tips-keep-particles-pause-off-input-lock-off.ini" destination="SKSE\Plugins\simpleloadplus.ini" priority="1000" />
+				</files>
+			</pattern>
+			<pattern>
+				<dependencies operator="And">
+					<flagDependency flag="ModelMode" value="Force16x9" />
+					<flagDependency flag="Tips" value="Keep" />
+					<flagDependency flag="Particles" value="Keep" />
+					<flagDependency flag="LoadCompletionPause" value="On" />
+					<flagDependency flag="InputLock" value="On" />
+				</dependencies>
+				<files>
+					<file source="fomod\files\ini\force-16x9-keep-tips-keep-particles-pause-on-input-lock-on.ini" destination="SKSE\Plugins\simpleloadplus.ini" priority="1000" />
+				</files>
+			</pattern>
+			<pattern>
+				<dependencies operator="And">
+					<flagDependency flag="ModelMode" value="Force16x9" />
+					<flagDependency flag="Tips" value="Keep" />
+					<flagDependency flag="Particles" value="Keep" />
+					<flagDependency flag="LoadCompletionPause" value="On" />
+					<flagDependency flag="InputLock" value="Off" />
+				</dependencies>
+				<files>
+					<file source="fomod\files\ini\force-16x9-keep-tips-keep-particles-pause-on-input-lock-off.ini" destination="SKSE\Plugins\simpleloadplus.ini" priority="1000" />
+				</files>
+			</pattern>
+			<pattern>
+				<dependencies operator="And">
+					<flagDependency flag="ModelMode" value="Force21x9" />
+					<flagDependency flag="Tips" value="Remove" />
+					<flagDependency flag="Particles" value="Hide" />
+					<flagDependency flag="LoadCompletionPause" value="Off" />
+					<flagDependency flag="InputLock" value="On" />
+				</dependencies>
+				<files>
+					<file source="fomod\files\ini\force-21x9-remove-tips-hide-particles-pause-off-input-lock-on.ini" destination="SKSE\Plugins\simpleloadplus.ini" priority="1000" />
+				</files>
+			</pattern>
+			<pattern>
+				<dependencies operator="And">
+					<flagDependency flag="ModelMode" value="Force21x9" />
+					<flagDependency flag="Tips" value="Remove" />
+					<flagDependency flag="Particles" value="Hide" />
+					<flagDependency flag="LoadCompletionPause" value="Off" />
+					<flagDependency flag="InputLock" value="Off" />
+				</dependencies>
+				<files>
+					<file source="fomod\files\ini\force-21x9-remove-tips-hide-particles-pause-off-input-lock-off.ini" destination="SKSE\Plugins\simpleloadplus.ini" priority="1000" />
+				</files>
+			</pattern>
+			<pattern>
+				<dependencies operator="And">
+					<flagDependency flag="ModelMode" value="Force21x9" />
+					<flagDependency flag="Tips" value="Remove" />
+					<flagDependency flag="Particles" value="Hide" />
+					<flagDependency flag="LoadCompletionPause" value="On" />
+					<flagDependency flag="InputLock" value="On" />
+				</dependencies>
+				<files>
+					<file source="fomod\files\ini\force-21x9-remove-tips-hide-particles-pause-on-input-lock-on.ini" destination="SKSE\Plugins\simpleloadplus.ini" priority="1000" />
+				</files>
+			</pattern>
+			<pattern>
+				<dependencies operator="And">
+					<flagDependency flag="ModelMode" value="Force21x9" />
+					<flagDependency flag="Tips" value="Remove" />
+					<flagDependency flag="Particles" value="Hide" />
+					<flagDependency flag="LoadCompletionPause" value="On" />
+					<flagDependency flag="InputLock" value="Off" />
+				</dependencies>
+				<files>
+					<file source="fomod\files\ini\force-21x9-remove-tips-hide-particles-pause-on-input-lock-off.ini" destination="SKSE\Plugins\simpleloadplus.ini" priority="1000" />
+				</files>
+			</pattern>
+			<pattern>
+				<dependencies operator="And">
+					<flagDependency flag="ModelMode" value="Force21x9" />
+					<flagDependency flag="Tips" value="Remove" />
+					<flagDependency flag="Particles" value="Keep" />
+					<flagDependency flag="LoadCompletionPause" value="Off" />
+					<flagDependency flag="InputLock" value="On" />
+				</dependencies>
+				<files>
+					<file source="fomod\files\ini\force-21x9-remove-tips-keep-particles-pause-off-input-lock-on.ini" destination="SKSE\Plugins\simpleloadplus.ini" priority="1000" />
+				</files>
+			</pattern>
+			<pattern>
+				<dependencies operator="And">
+					<flagDependency flag="ModelMode" value="Force21x9" />
+					<flagDependency flag="Tips" value="Remove" />
+					<flagDependency flag="Particles" value="Keep" />
+					<flagDependency flag="LoadCompletionPause" value="Off" />
+					<flagDependency flag="InputLock" value="Off" />
+				</dependencies>
+				<files>
+					<file source="fomod\files\ini\force-21x9-remove-tips-keep-particles-pause-off-input-lock-off.ini" destination="SKSE\Plugins\simpleloadplus.ini" priority="1000" />
+				</files>
+			</pattern>
+			<pattern>
+				<dependencies operator="And">
+					<flagDependency flag="ModelMode" value="Force21x9" />
+					<flagDependency flag="Tips" value="Remove" />
+					<flagDependency flag="Particles" value="Keep" />
+					<flagDependency flag="LoadCompletionPause" value="On" />
+					<flagDependency flag="InputLock" value="On" />
+				</dependencies>
+				<files>
+					<file source="fomod\files\ini\force-21x9-remove-tips-keep-particles-pause-on-input-lock-on.ini" destination="SKSE\Plugins\simpleloadplus.ini" priority="1000" />
+				</files>
+			</pattern>
+			<pattern>
+				<dependencies operator="And">
+					<flagDependency flag="ModelMode" value="Force21x9" />
+					<flagDependency flag="Tips" value="Remove" />
+					<flagDependency flag="Particles" value="Keep" />
+					<flagDependency flag="LoadCompletionPause" value="On" />
+					<flagDependency flag="InputLock" value="Off" />
+				</dependencies>
+				<files>
+					<file source="fomod\files\ini\force-21x9-remove-tips-keep-particles-pause-on-input-lock-off.ini" destination="SKSE\Plugins\simpleloadplus.ini" priority="1000" />
+				</files>
+			</pattern>
+			<pattern>
+				<dependencies operator="And">
+					<flagDependency flag="ModelMode" value="Force21x9" />
+					<flagDependency flag="Tips" value="Keep" />
+					<flagDependency flag="Particles" value="Hide" />
+					<flagDependency flag="LoadCompletionPause" value="Off" />
+					<flagDependency flag="InputLock" value="On" />
+				</dependencies>
+				<files>
+					<file source="fomod\files\ini\force-21x9-keep-tips-hide-particles-pause-off-input-lock-on.ini" destination="SKSE\Plugins\simpleloadplus.ini" priority="1000" />
+				</files>
+			</pattern>
+			<pattern>
+				<dependencies operator="And">
+					<flagDependency flag="ModelMode" value="Force21x9" />
+					<flagDependency flag="Tips" value="Keep" />
+					<flagDependency flag="Particles" value="Hide" />
+					<flagDependency flag="LoadCompletionPause" value="Off" />
+					<flagDependency flag="InputLock" value="Off" />
+				</dependencies>
+				<files>
+					<file source="fomod\files\ini\force-21x9-keep-tips-hide-particles-pause-off-input-lock-off.ini" destination="SKSE\Plugins\simpleloadplus.ini" priority="1000" />
+				</files>
+			</pattern>
+			<pattern>
+				<dependencies operator="And">
+					<flagDependency flag="ModelMode" value="Force21x9" />
+					<flagDependency flag="Tips" value="Keep" />
+					<flagDependency flag="Particles" value="Hide" />
+					<flagDependency flag="LoadCompletionPause" value="On" />
+					<flagDependency flag="InputLock" value="On" />
+				</dependencies>
+				<files>
+					<file source="fomod\files\ini\force-21x9-keep-tips-hide-particles-pause-on-input-lock-on.ini" destination="SKSE\Plugins\simpleloadplus.ini" priority="1000" />
+				</files>
+			</pattern>
+			<pattern>
+				<dependencies operator="And">
+					<flagDependency flag="ModelMode" value="Force21x9" />
+					<flagDependency flag="Tips" value="Keep" />
+					<flagDependency flag="Particles" value="Hide" />
+					<flagDependency flag="LoadCompletionPause" value="On" />
+					<flagDependency flag="InputLock" value="Off" />
+				</dependencies>
+				<files>
+					<file source="fomod\files\ini\force-21x9-keep-tips-hide-particles-pause-on-input-lock-off.ini" destination="SKSE\Plugins\simpleloadplus.ini" priority="1000" />
+				</files>
+			</pattern>
+			<pattern>
+				<dependencies operator="And">
+					<flagDependency flag="ModelMode" value="Force21x9" />
+					<flagDependency flag="Tips" value="Keep" />
+					<flagDependency flag="Particles" value="Keep" />
+					<flagDependency flag="LoadCompletionPause" value="Off" />
+					<flagDependency flag="InputLock" value="On" />
+				</dependencies>
+				<files>
+					<file source="fomod\files\ini\force-21x9-keep-tips-keep-particles-pause-off-input-lock-on.ini" destination="SKSE\Plugins\simpleloadplus.ini" priority="1000" />
+				</files>
+			</pattern>
+			<pattern>
+				<dependencies operator="And">
+					<flagDependency flag="ModelMode" value="Force21x9" />
+					<flagDependency flag="Tips" value="Keep" />
+					<flagDependency flag="Particles" value="Keep" />
+					<flagDependency flag="LoadCompletionPause" value="Off" />
+					<flagDependency flag="InputLock" value="Off" />
+				</dependencies>
+				<files>
+					<file source="fomod\files\ini\force-21x9-keep-tips-keep-particles-pause-off-input-lock-off.ini" destination="SKSE\Plugins\simpleloadplus.ini" priority="1000" />
+				</files>
+			</pattern>
+			<pattern>
+				<dependencies operator="And">
+					<flagDependency flag="ModelMode" value="Force21x9" />
+					<flagDependency flag="Tips" value="Keep" />
+					<flagDependency flag="Particles" value="Keep" />
+					<flagDependency flag="LoadCompletionPause" value="On" />
+					<flagDependency flag="InputLock" value="On" />
+				</dependencies>
+				<files>
+					<file source="fomod\files\ini\force-21x9-keep-tips-keep-particles-pause-on-input-lock-on.ini" destination="SKSE\Plugins\simpleloadplus.ini" priority="1000" />
+				</files>
+			</pattern>
+			<pattern>
+				<dependencies operator="And">
+					<flagDependency flag="ModelMode" value="Force21x9" />
+					<flagDependency flag="Tips" value="Keep" />
+					<flagDependency flag="Particles" value="Keep" />
+					<flagDependency flag="LoadCompletionPause" value="On" />
+					<flagDependency flag="InputLock" value="Off" />
+				</dependencies>
+				<files>
+					<file source="fomod\files\ini\force-21x9-keep-tips-keep-particles-pause-on-input-lock-off.ini" destination="SKSE\Plugins\simpleloadplus.ini" priority="1000" />
+				</files>
+			</pattern>
+			<pattern>
+				<dependencies operator="And">
+					<flagDependency flag="ModelMode" value="Black" />
+					<flagDependency flag="Tips" value="Remove" />
+					<flagDependency flag="Particles" value="Hide" />
+					<flagDependency flag="LoadCompletionPause" value="Off" />
+					<flagDependency flag="InputLock" value="On" />
+				</dependencies>
+				<files>
+					<file source="fomod\files\ini\black-remove-tips-hide-particles-pause-off-input-lock-on.ini" destination="SKSE\Plugins\simpleloadplus.ini" priority="1000" />
+				</files>
+			</pattern>
+			<pattern>
+				<dependencies operator="And">
+					<flagDependency flag="ModelMode" value="Black" />
+					<flagDependency flag="Tips" value="Remove" />
+					<flagDependency flag="Particles" value="Hide" />
+					<flagDependency flag="LoadCompletionPause" value="Off" />
+					<flagDependency flag="InputLock" value="Off" />
+				</dependencies>
+				<files>
+					<file source="fomod\files\ini\black-remove-tips-hide-particles-pause-off-input-lock-off.ini" destination="SKSE\Plugins\simpleloadplus.ini" priority="1000" />
+				</files>
+			</pattern>
+			<pattern>
+				<dependencies operator="And">
+					<flagDependency flag="ModelMode" value="Black" />
+					<flagDependency flag="Tips" value="Remove" />
+					<flagDependency flag="Particles" value="Hide" />
+					<flagDependency flag="LoadCompletionPause" value="On" />
+					<flagDependency flag="InputLock" value="On" />
+				</dependencies>
+				<files>
+					<file source="fomod\files\ini\black-remove-tips-hide-particles-pause-on-input-lock-on.ini" destination="SKSE\Plugins\simpleloadplus.ini" priority="1000" />
+				</files>
+			</pattern>
+			<pattern>
+				<dependencies operator="And">
+					<flagDependency flag="ModelMode" value="Black" />
+					<flagDependency flag="Tips" value="Remove" />
+					<flagDependency flag="Particles" value="Hide" />
+					<flagDependency flag="LoadCompletionPause" value="On" />
+					<flagDependency flag="InputLock" value="Off" />
+				</dependencies>
+				<files>
+					<file source="fomod\files\ini\black-remove-tips-hide-particles-pause-on-input-lock-off.ini" destination="SKSE\Plugins\simpleloadplus.ini" priority="1000" />
+				</files>
+			</pattern>
+			<pattern>
+				<dependencies operator="And">
+					<flagDependency flag="ModelMode" value="Black" />
+					<flagDependency flag="Tips" value="Remove" />
+					<flagDependency flag="Particles" value="Keep" />
+					<flagDependency flag="LoadCompletionPause" value="Off" />
+					<flagDependency flag="InputLock" value="On" />
+				</dependencies>
+				<files>
+					<file source="fomod\files\ini\black-remove-tips-keep-particles-pause-off-input-lock-on.ini" destination="SKSE\Plugins\simpleloadplus.ini" priority="1000" />
+				</files>
+			</pattern>
+			<pattern>
+				<dependencies operator="And">
+					<flagDependency flag="ModelMode" value="Black" />
+					<flagDependency flag="Tips" value="Remove" />
+					<flagDependency flag="Particles" value="Keep" />
+					<flagDependency flag="LoadCompletionPause" value="Off" />
+					<flagDependency flag="InputLock" value="Off" />
+				</dependencies>
+				<files>
+					<file source="fomod\files\ini\black-remove-tips-keep-particles-pause-off-input-lock-off.ini" destination="SKSE\Plugins\simpleloadplus.ini" priority="1000" />
+				</files>
+			</pattern>
+			<pattern>
+				<dependencies operator="And">
+					<flagDependency flag="ModelMode" value="Black" />
+					<flagDependency flag="Tips" value="Remove" />
+					<flagDependency flag="Particles" value="Keep" />
+					<flagDependency flag="LoadCompletionPause" value="On" />
+					<flagDependency flag="InputLock" value="On" />
+				</dependencies>
+				<files>
+					<file source="fomod\files\ini\black-remove-tips-keep-particles-pause-on-input-lock-on.ini" destination="SKSE\Plugins\simpleloadplus.ini" priority="1000" />
+				</files>
+			</pattern>
+			<pattern>
+				<dependencies operator="And">
+					<flagDependency flag="ModelMode" value="Black" />
+					<flagDependency flag="Tips" value="Remove" />
+					<flagDependency flag="Particles" value="Keep" />
+					<flagDependency flag="LoadCompletionPause" value="On" />
+					<flagDependency flag="InputLock" value="Off" />
+				</dependencies>
+				<files>
+					<file source="fomod\files\ini\black-remove-tips-keep-particles-pause-on-input-lock-off.ini" destination="SKSE\Plugins\simpleloadplus.ini" priority="1000" />
+				</files>
+			</pattern>
+			<pattern>
+				<dependencies operator="And">
+					<flagDependency flag="ModelMode" value="Black" />
+					<flagDependency flag="Tips" value="Keep" />
+					<flagDependency flag="Particles" value="Hide" />
+					<flagDependency flag="LoadCompletionPause" value="Off" />
+					<flagDependency flag="InputLock" value="On" />
+				</dependencies>
+				<files>
+					<file source="fomod\files\ini\black-keep-tips-hide-particles-pause-off-input-lock-on.ini" destination="SKSE\Plugins\simpleloadplus.ini" priority="1000" />
+				</files>
+			</pattern>
+			<pattern>
+				<dependencies operator="And">
+					<flagDependency flag="ModelMode" value="Black" />
+					<flagDependency flag="Tips" value="Keep" />
+					<flagDependency flag="Particles" value="Hide" />
+					<flagDependency flag="LoadCompletionPause" value="Off" />
+					<flagDependency flag="InputLock" value="Off" />
+				</dependencies>
+				<files>
+					<file source="fomod\files\ini\black-keep-tips-hide-particles-pause-off-input-lock-off.ini" destination="SKSE\Plugins\simpleloadplus.ini" priority="1000" />
+				</files>
+			</pattern>
+			<pattern>
+				<dependencies operator="And">
+					<flagDependency flag="ModelMode" value="Black" />
+					<flagDependency flag="Tips" value="Keep" />
+					<flagDependency flag="Particles" value="Hide" />
+					<flagDependency flag="LoadCompletionPause" value="On" />
+					<flagDependency flag="InputLock" value="On" />
+				</dependencies>
+				<files>
+					<file source="fomod\files\ini\black-keep-tips-hide-particles-pause-on-input-lock-on.ini" destination="SKSE\Plugins\simpleloadplus.ini" priority="1000" />
+				</files>
+			</pattern>
+			<pattern>
+				<dependencies operator="And">
+					<flagDependency flag="ModelMode" value="Black" />
+					<flagDependency flag="Tips" value="Keep" />
+					<flagDependency flag="Particles" value="Hide" />
+					<flagDependency flag="LoadCompletionPause" value="On" />
+					<flagDependency flag="InputLock" value="Off" />
+				</dependencies>
+				<files>
+					<file source="fomod\files\ini\black-keep-tips-hide-particles-pause-on-input-lock-off.ini" destination="SKSE\Plugins\simpleloadplus.ini" priority="1000" />
+				</files>
+			</pattern>
+			<pattern>
+				<dependencies operator="And">
+					<flagDependency flag="ModelMode" value="Black" />
+					<flagDependency flag="Tips" value="Keep" />
+					<flagDependency flag="Particles" value="Keep" />
+					<flagDependency flag="LoadCompletionPause" value="Off" />
+					<flagDependency flag="InputLock" value="On" />
+				</dependencies>
+				<files>
+					<file source="fomod\files\ini\black-keep-tips-keep-particles-pause-off-input-lock-on.ini" destination="SKSE\Plugins\simpleloadplus.ini" priority="1000" />
+				</files>
+			</pattern>
+			<pattern>
+				<dependencies operator="And">
+					<flagDependency flag="ModelMode" value="Black" />
+					<flagDependency flag="Tips" value="Keep" />
+					<flagDependency flag="Particles" value="Keep" />
+					<flagDependency flag="LoadCompletionPause" value="Off" />
+					<flagDependency flag="InputLock" value="Off" />
+				</dependencies>
+				<files>
+					<file source="fomod\files\ini\black-keep-tips-keep-particles-pause-off-input-lock-off.ini" destination="SKSE\Plugins\simpleloadplus.ini" priority="1000" />
+				</files>
+			</pattern>
+			<pattern>
+				<dependencies operator="And">
+					<flagDependency flag="ModelMode" value="Black" />
+					<flagDependency flag="Tips" value="Keep" />
+					<flagDependency flag="Particles" value="Keep" />
+					<flagDependency flag="LoadCompletionPause" value="On" />
+					<flagDependency flag="InputLock" value="On" />
+				</dependencies>
+				<files>
+					<file source="fomod\files\ini\black-keep-tips-keep-particles-pause-on-input-lock-on.ini" destination="SKSE\Plugins\simpleloadplus.ini" priority="1000" />
+				</files>
+			</pattern>
+			<pattern>
+				<dependencies operator="And">
+					<flagDependency flag="ModelMode" value="Black" />
+					<flagDependency flag="Tips" value="Keep" />
+					<flagDependency flag="Particles" value="Keep" />
+					<flagDependency flag="LoadCompletionPause" value="On" />
+					<flagDependency flag="InputLock" value="Off" />
+				</dependencies>
+				<files>
+					<file source="fomod\files\ini\black-keep-tips-keep-particles-pause-on-input-lock-off.ini" destination="SKSE\Plugins\simpleloadplus.ini" priority="1000" />
+				</files>
+			</pattern>
+			<pattern>
+				<dependencies operator="And">
+					<flagDependency flag="ModelMode" value="KeepExisting" />
+					<flagDependency flag="Tips" value="Remove" />
+					<flagDependency flag="Particles" value="Hide" />
+					<flagDependency flag="LoadCompletionPause" value="Off" />
+					<flagDependency flag="InputLock" value="On" />
+				</dependencies>
+				<files>
+					<file source="fomod\files\ini\keep-existing-loading-screens-remove-tips-hide-particles-pause-off-input-lock-on.ini" destination="SKSE\Plugins\simpleloadplus.ini" priority="1000" />
+				</files>
+			</pattern>
+			<pattern>
+				<dependencies operator="And">
+					<flagDependency flag="ModelMode" value="KeepExisting" />
+					<flagDependency flag="Tips" value="Remove" />
+					<flagDependency flag="Particles" value="Hide" />
+					<flagDependency flag="LoadCompletionPause" value="Off" />
+					<flagDependency flag="InputLock" value="Off" />
+				</dependencies>
+				<files>
+					<file source="fomod\files\ini\keep-existing-loading-screens-remove-tips-hide-particles-pause-off-input-lock-off.ini" destination="SKSE\Plugins\simpleloadplus.ini" priority="1000" />
+				</files>
+			</pattern>
+			<pattern>
+				<dependencies operator="And">
+					<flagDependency flag="ModelMode" value="KeepExisting" />
+					<flagDependency flag="Tips" value="Remove" />
+					<flagDependency flag="Particles" value="Hide" />
+					<flagDependency flag="LoadCompletionPause" value="On" />
+					<flagDependency flag="InputLock" value="On" />
+				</dependencies>
+				<files>
+					<file source="fomod\files\ini\keep-existing-loading-screens-remove-tips-hide-particles-pause-on-input-lock-on.ini" destination="SKSE\Plugins\simpleloadplus.ini" priority="1000" />
+				</files>
+			</pattern>
+			<pattern>
+				<dependencies operator="And">
+					<flagDependency flag="ModelMode" value="KeepExisting" />
+					<flagDependency flag="Tips" value="Remove" />
+					<flagDependency flag="Particles" value="Hide" />
+					<flagDependency flag="LoadCompletionPause" value="On" />
+					<flagDependency flag="InputLock" value="Off" />
+				</dependencies>
+				<files>
+					<file source="fomod\files\ini\keep-existing-loading-screens-remove-tips-hide-particles-pause-on-input-lock-off.ini" destination="SKSE\Plugins\simpleloadplus.ini" priority="1000" />
+				</files>
+			</pattern>
+			<pattern>
+				<dependencies operator="And">
+					<flagDependency flag="ModelMode" value="KeepExisting" />
+					<flagDependency flag="Tips" value="Remove" />
+					<flagDependency flag="Particles" value="Keep" />
+					<flagDependency flag="LoadCompletionPause" value="Off" />
+					<flagDependency flag="InputLock" value="On" />
+				</dependencies>
+				<files>
+					<file source="fomod\files\ini\keep-existing-loading-screens-remove-tips-keep-particles-pause-off-input-lock-on.ini" destination="SKSE\Plugins\simpleloadplus.ini" priority="1000" />
+				</files>
+			</pattern>
+			<pattern>
+				<dependencies operator="And">
+					<flagDependency flag="ModelMode" value="KeepExisting" />
+					<flagDependency flag="Tips" value="Remove" />
+					<flagDependency flag="Particles" value="Keep" />
+					<flagDependency flag="LoadCompletionPause" value="Off" />
+					<flagDependency flag="InputLock" value="Off" />
+				</dependencies>
+				<files>
+					<file source="fomod\files\ini\keep-existing-loading-screens-remove-tips-keep-particles-pause-off-input-lock-off.ini" destination="SKSE\Plugins\simpleloadplus.ini" priority="1000" />
+				</files>
+			</pattern>
+			<pattern>
+				<dependencies operator="And">
+					<flagDependency flag="ModelMode" value="KeepExisting" />
+					<flagDependency flag="Tips" value="Remove" />
+					<flagDependency flag="Particles" value="Keep" />
+					<flagDependency flag="LoadCompletionPause" value="On" />
+					<flagDependency flag="InputLock" value="On" />
+				</dependencies>
+				<files>
+					<file source="fomod\files\ini\keep-existing-loading-screens-remove-tips-keep-particles-pause-on-input-lock-on.ini" destination="SKSE\Plugins\simpleloadplus.ini" priority="1000" />
+				</files>
+			</pattern>
+			<pattern>
+				<dependencies operator="And">
+					<flagDependency flag="ModelMode" value="KeepExisting" />
+					<flagDependency flag="Tips" value="Remove" />
+					<flagDependency flag="Particles" value="Keep" />
+					<flagDependency flag="LoadCompletionPause" value="On" />
+					<flagDependency flag="InputLock" value="Off" />
+				</dependencies>
+				<files>
+					<file source="fomod\files\ini\keep-existing-loading-screens-remove-tips-keep-particles-pause-on-input-lock-off.ini" destination="SKSE\Plugins\simpleloadplus.ini" priority="1000" />
+				</files>
+			</pattern>
+			<pattern>
+				<dependencies operator="And">
+					<flagDependency flag="ModelMode" value="KeepExisting" />
+					<flagDependency flag="Tips" value="Keep" />
+					<flagDependency flag="Particles" value="Hide" />
+					<flagDependency flag="LoadCompletionPause" value="Off" />
+					<flagDependency flag="InputLock" value="On" />
+				</dependencies>
+				<files>
+					<file source="fomod\files\ini\keep-existing-loading-screens-keep-tips-hide-particles-pause-off-input-lock-on.ini" destination="SKSE\Plugins\simpleloadplus.ini" priority="1000" />
+				</files>
+			</pattern>
+			<pattern>
+				<dependencies operator="And">
+					<flagDependency flag="ModelMode" value="KeepExisting" />
+					<flagDependency flag="Tips" value="Keep" />
+					<flagDependency flag="Particles" value="Hide" />
+					<flagDependency flag="LoadCompletionPause" value="Off" />
+					<flagDependency flag="InputLock" value="Off" />
+				</dependencies>
+				<files>
+					<file source="fomod\files\ini\keep-existing-loading-screens-keep-tips-hide-particles-pause-off-input-lock-off.ini" destination="SKSE\Plugins\simpleloadplus.ini" priority="1000" />
+				</files>
+			</pattern>
+			<pattern>
+				<dependencies operator="And">
+					<flagDependency flag="ModelMode" value="KeepExisting" />
+					<flagDependency flag="Tips" value="Keep" />
+					<flagDependency flag="Particles" value="Hide" />
+					<flagDependency flag="LoadCompletionPause" value="On" />
+					<flagDependency flag="InputLock" value="On" />
+				</dependencies>
+				<files>
+					<file source="fomod\files\ini\keep-existing-loading-screens-keep-tips-hide-particles-pause-on-input-lock-on.ini" destination="SKSE\Plugins\simpleloadplus.ini" priority="1000" />
+				</files>
+			</pattern>
+			<pattern>
+				<dependencies operator="And">
+					<flagDependency flag="ModelMode" value="KeepExisting" />
+					<flagDependency flag="Tips" value="Keep" />
+					<flagDependency flag="Particles" value="Hide" />
+					<flagDependency flag="LoadCompletionPause" value="On" />
+					<flagDependency flag="InputLock" value="Off" />
+				</dependencies>
+				<files>
+					<file source="fomod\files\ini\keep-existing-loading-screens-keep-tips-hide-particles-pause-on-input-lock-off.ini" destination="SKSE\Plugins\simpleloadplus.ini" priority="1000" />
+				</files>
+			</pattern>
+			<pattern>
+				<dependencies operator="And">
+					<flagDependency flag="ModelMode" value="KeepExisting" />
+					<flagDependency flag="Tips" value="Keep" />
+					<flagDependency flag="Particles" value="Keep" />
+					<flagDependency flag="LoadCompletionPause" value="Off" />
+					<flagDependency flag="InputLock" value="On" />
+				</dependencies>
+				<files>
+					<file source="fomod\files\ini\keep-existing-loading-screens-keep-tips-keep-particles-pause-off-input-lock-on.ini" destination="SKSE\Plugins\simpleloadplus.ini" priority="1000" />
+				</files>
+			</pattern>
+			<pattern>
+				<dependencies operator="And">
+					<flagDependency flag="ModelMode" value="KeepExisting" />
+					<flagDependency flag="Tips" value="Keep" />
+					<flagDependency flag="Particles" value="Keep" />
+					<flagDependency flag="LoadCompletionPause" value="Off" />
+					<flagDependency flag="InputLock" value="Off" />
+				</dependencies>
+				<files>
+					<file source="fomod\files\ini\keep-existing-loading-screens-keep-tips-keep-particles-pause-off-input-lock-off.ini" destination="SKSE\Plugins\simpleloadplus.ini" priority="1000" />
+				</files>
+			</pattern>
+			<pattern>
+				<dependencies operator="And">
+					<flagDependency flag="ModelMode" value="KeepExisting" />
+					<flagDependency flag="Tips" value="Keep" />
+					<flagDependency flag="Particles" value="Keep" />
+					<flagDependency flag="LoadCompletionPause" value="On" />
+					<flagDependency flag="InputLock" value="On" />
+				</dependencies>
+				<files>
+					<file source="fomod\files\ini\keep-existing-loading-screens-keep-tips-keep-particles-pause-on-input-lock-on.ini" destination="SKSE\Plugins\simpleloadplus.ini" priority="1000" />
+				</files>
+			</pattern>
+			<pattern>
+				<dependencies operator="And">
+					<flagDependency flag="ModelMode" value="KeepExisting" />
+					<flagDependency flag="Tips" value="Keep" />
+					<flagDependency flag="Particles" value="Keep" />
+					<flagDependency flag="LoadCompletionPause" value="On" />
+					<flagDependency flag="InputLock" value="Off" />
+				</dependencies>
+				<files>
+					<file source="fomod\files\ini\keep-existing-loading-screens-keep-tips-keep-particles-pause-on-input-lock-off.ini" destination="SKSE\Plugins\simpleloadplus.ini" priority="1000" />
+				</files>
+			</pattern>
+		</patterns>
+	</conditionalFileInstalls>
+</config>
