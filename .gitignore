@@ -1,17 +1,21 @@
-Simple Loadscreen+.code-workspace
+Simple Load+.code-workspace
 .codex-temp/
+reference/
 
-# Local SKSE build environment. Keep only the Simple Loadscreen+ plugin project slice.
+# Generated package archive from tools/fomod.ps1.
+/Simple Load Plus.zip
+
+# Local SKSE build environment. Keep only the Simple Load+ plugin project slice.
 dev/**
 !dev/
 !dev/projects/
 dev/projects/**
-!dev/projects/simple-loadscreen-plus/
-dev/projects/simple-loadscreen-plus/**
-!dev/projects/simple-loadscreen-plus/.gitignore
-!dev/projects/simple-loadscreen-plus/xmake.lua
-!dev/projects/simple-loadscreen-plus/xmake-requires.lock
-!dev/projects/simple-loadscreen-plus/src/
-!dev/projects/simple-loadscreen-plus/src/**
-!dev/projects/simple-loadscreen-plus/lib/
-dev/projects/simple-loadscreen-plus/lib/**
+!dev/projects/simple-load-plus/
+dev/projects/simple-load-plus/**
+!dev/projects/simple-load-plus/.gitignore
+!dev/projects/simple-load-plus/xmake.lua
+!dev/projects/simple-load-plus/xmake-requires.lock
+!dev/projects/simple-load-plus/src/
+!dev/projects/simple-load-plus/src/**
+!dev/projects/simple-load-plus/lib/
+dev/projects/simple-load-plus/lib/**

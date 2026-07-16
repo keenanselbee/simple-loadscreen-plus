@@ -7,7 +7,7 @@
 
 namespace Plugin
 {
-    inline constexpr std::string_view NAME = "SimpleLoadscreenPlus";
+    inline constexpr std::string_view NAME = "SimpleLoadPlus";
     // Synced with xmake.lua by tools/build-skse-plugin.ps1 refresh builds.
-    inline constexpr REL::Version VERSION{ 1, 0, 0, 0 };
+    inline constexpr REL::Version VERSION{ 1, 3, 8, 0 };
 }

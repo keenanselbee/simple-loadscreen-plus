@@ -14,13 +14,13 @@ if (-not $VerifyOnly -and -not $RefreshRepoDll) {
 }
 
 $repo = [System.IO.Path]::GetFullPath((Join-Path $PSScriptRoot ".."))
-$repoDll = Join-Path $repo "mod\SKSE\plugins\simpleloadscreenplus.dll"
-$pluginProject = Join-Path $repo "dev\projects\simple-loadscreen-plus"
+$repoDll = Join-Path $repo "mod\SKSE\plugins\simpleloadplus.dll"
+$pluginProject = Join-Path $repo "dev\projects\simple-load-plus"
 $pluginSource = Join-Path $pluginProject "src"
 $xmakeLua = Join-Path $pluginProject "xmake.lua"
 $pluginHeader = Join-Path $pluginSource "plugin.h"
-$releaseDll = Join-Path $pluginProject "build\windows\x64\release\simpleloadscreenplus.dll"
-$targetName = "simpleloadscreenplus"
+$releaseDll = Join-Path $pluginProject "build\windows\x64\release\simpleloadplus.dll"
+$targetName = "simpleloadplus"
 $utf8NoBom = [System.Text.UTF8Encoding]::new($false)
 
 function Get-FullPath([string]$Path) {
@@ -65,7 +65,8 @@ function Get-ResolvedDirectory([string]$Path, [string]$Label) {
 function Get-RequiredXmake([string]$RepoRoot, [string]$ResolvedProject) {
     $candidates = @(
         (Join-Path $RepoRoot "dev\tools\xmake\xmake.exe"),
-        (Join-Path ([System.IO.Path]::GetFullPath((Join-Path $ResolvedProject "..\.."))) "tools\xmake\xmake.exe")
+        (Join-Path ([System.IO.Path]::GetFullPath((Join-Path $ResolvedProject "..\.."))) "tools\xmake\xmake.exe"),
+        "C:\Repositories\Iron Soul\dev\tools\xmake\xmake.exe"
     )
 
     foreach ($candidate in $candidates) {
@@ -81,6 +82,11 @@ function Get-XmakeGlobalDir([string]$RepoRoot, [string]$ResolvedProject) {
     $repoLocalXmake = Join-Path $RepoRoot "dev\tools\xmake\xmake.exe"
     if (Test-Path -LiteralPath $repoLocalXmake -PathType Leaf) {
         return Join-Path $RepoRoot "dev\.xmake"
+    }
+
+    $ironSoulXmake = "C:\Repositories\Iron Soul\dev\tools\xmake\xmake.exe"
+    if (Test-Path -LiteralPath $ironSoulXmake -PathType Leaf) {
+        return "C:\Repositories\Iron Soul\dev\.xmake"
     }
 
     return Join-Path ([System.IO.Path]::GetFullPath((Join-Path $ResolvedProject "..\.."))) ".xmake"

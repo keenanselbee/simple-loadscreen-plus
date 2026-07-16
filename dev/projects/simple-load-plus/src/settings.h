@@ -7,14 +7,15 @@
 #include <string>
 #include <vector>
 
-namespace SimpleLoadscreenPlus
+namespace SimpleLoadPlus
 {
-	enum class AspectMode
+	enum class LoadScreenMode
 	{
 		kAuto,
 		k16x9,
 		k21x9,
-		kCustom
+		kCustom,
+		kBlack
 	};
 
 	struct Settings
@@ -25,7 +26,7 @@ namespace SimpleLoadscreenPlus
 		std::string modelPath21x9 = "meshes\\loadscreen_21x9.nif";
 		std::string customModelPath = "meshes\\loadscreen_16x9.nif";
 		std::string selectedModelPath = modelPath16x9;
-		AspectMode aspectMode = AspectMode::kAuto;
+		LoadScreenMode loadScreenMode = LoadScreenMode::kAuto;
 		bool disableTips = true;
 		bool normalizeTransforms = false;
 		bool reapplyOnLoadingMenuOpen = false;
@@ -39,6 +40,8 @@ namespace SimpleLoadscreenPlus
 			"PCloud02Embers-Emitter",
 			"FXAmbGentlyFallingSnow00"
 		};
+		bool pauseOnLoadComplete = false;
+		bool skipNewGameLoadCompletePause = true;
 		bool lockLoadingScreenInput = true;
 		bool disableMouseMove = true;
 		bool disableThumbsticks = true;

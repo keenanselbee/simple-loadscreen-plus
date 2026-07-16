@@ -3,11 +3,12 @@
 #include "pch.h"
 
 #include "input_lock.h"
+#include "load_completion_pause.h"
 
 #include <algorithm>
 #include <cctype>
 
-namespace SimpleLoadscreenPlus::InputLock
+namespace SimpleLoadPlus::InputLock
 {
 	namespace
 	{
@@ -16,7 +17,8 @@ namespace SimpleLoadscreenPlus::InputLock
 
 		struct RuntimeSettings
 		{
-			bool enabled = false;
+			bool hookEnabled = false;
+			bool inputLockEnabled = false;
 			bool disableMouseMove = true;
 			bool disableThumbsticks = true;
 			bool filterByUserEvent = true;
@@ -134,7 +136,7 @@ namespace SimpleLoadscreenPlus::InputLock
 			g_seenThumbstickUserEvents.clear();
 
 			if (g_settings.debugLogging) {
-				logger::info("Simple Loadscreen+: Loading Menu active; locking loading screen input");
+				logger::info("Simple Load+: Loading Menu active; locking loading screen input");
 			}
 		}
 
@@ -146,7 +148,7 @@ namespace SimpleLoadscreenPlus::InputLock
 			}
 
 			logger::info(
-				"Simple Loadscreen+: loading screen input lock summary mouseEventsSeen={} thumbstickEventsSeen={} mouseEventsFiltered={} thumbstickEventsFiltered={} ignoredByUserEvent={} emptyUserEventFiltered={}",
+				"Simple Load+: loading screen input lock summary mouseEventsSeen={} thumbstickEventsSeen={} mouseEventsFiltered={} thumbstickEventsFiltered={} ignoredByUserEvent={} emptyUserEventFiltered={}",
 				g_sessionStats.mouseEventsSeen,
 				g_sessionStats.thumbstickEventsSeen,
 				g_sessionStats.mouseEventsFiltered,
@@ -156,7 +158,7 @@ namespace SimpleLoadscreenPlus::InputLock
 
 			if (g_settings.debugLogging) {
 				logger::info(
-					"Simple Loadscreen+: input lock user events MouseMove='{}' Thumbstick='{}'",
+					"Simple Load+: input lock user events MouseMove='{}' Thumbstick='{}'",
 					JoinStrings(g_seenMouseUserEvents),
 					JoinStrings(g_seenThumbstickUserEvents));
 			}
@@ -219,7 +221,12 @@ namespace SimpleLoadscreenPlus::InputLock
 			RE::InputEvent* const* event,
 			RE::BSTEventSource<RE::InputEvent*>* eventSource)
 		{
-			const bool shouldFilter = g_settings.enabled && IsLoadingMenuOpen() && event;
+			const bool loadingMenuOpen = IsLoadingMenuOpen();
+			if (g_settings.hookEnabled && loadingMenuOpen && event) {
+				LoadCompletionPause::ProcessInputEvents(event);
+			}
+
+			const bool shouldFilter = g_settings.inputLockEnabled && loadingMenuOpen && event;
 			if (shouldFilter) {
 				if (!g_wasFiltering) {
 					BeginFilteringSession();
@@ -244,20 +251,24 @@ namespace SimpleLoadscreenPlus::InputLock
 
 	void Install(const Settings& settings)
 	{
-		g_settings.enabled = settings.enabled && settings.lockLoadingScreenInput;
+		g_settings.inputLockEnabled = settings.enabled && settings.lockLoadingScreenInput;
+		g_settings.hookEnabled = settings.enabled && (settings.lockLoadingScreenInput || settings.pauseOnLoadComplete);
 		g_settings.disableMouseMove = settings.disableMouseMove;
 		g_settings.disableThumbsticks = settings.disableThumbsticks;
 		g_settings.filterByUserEvent = settings.filterByUserEvent;
 		g_settings.filteredUserEvents = settings.filteredUserEvents;
 		g_settings.debugLogging = settings.inputLockDebugLogging;
 
-		if (!g_settings.enabled) {
-			logger::info("Simple Loadscreen+: loading screen input lock disabled by INI");
+		if (!g_settings.inputLockEnabled) {
+			logger::info("Simple Load+: loading screen input lock disabled by INI");
+		}
+
+		if (!g_settings.hookEnabled) {
 			return;
 		}
 
 		if (g_installed) {
-			logger::info("Simple Loadscreen+: loading screen input lock settings refreshed");
+			logger::info("Simple Load+: Loading Menu input hook settings refreshed");
 			return;
 		}
 
@@ -265,6 +276,6 @@ namespace SimpleLoadscreenPlus::InputLock
 		g_originalProcessEvent = vtable.write_vfunc(0x1, ProcessEventHook);
 		g_installed = true;
 
-		logger::info("Simple Loadscreen+: installed Loading Menu input lock hook");
+		logger::info("Simple Load+: installed Loading Menu input hook");
 	}
 }

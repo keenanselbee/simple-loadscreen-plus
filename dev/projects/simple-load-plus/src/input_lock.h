@@ -4,7 +4,7 @@
 
 #include "settings.h"
 
-namespace SimpleLoadscreenPlus::InputLock
+namespace SimpleLoadPlus::InputLock
 {
 	void Install(const Settings& settings);
 }

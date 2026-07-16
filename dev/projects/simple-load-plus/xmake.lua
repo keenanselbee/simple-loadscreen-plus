@@ -4,8 +4,8 @@ set_xmakever('3.0.1')
 
 includes('lib/commonlibsse-ng')
 
-set_project('simple-loadscreen-plus')
-set_version('1.0.0')
+set_project('simple-load-plus')
+set_version('1.3.8')
 set_license('GPL-3.0-only')
 
 set_languages('c++23')
@@ -38,7 +38,7 @@ if has_config('skyrim_vr') and (has_config('skyrim_se') or has_config('skyrim_ae
     raise('Cannot combine Skyrim VR with SE/AE builds. Enable only one configuration.')
 end
 
-target('simpleloadscreenplus')
+target('simpleloadplus')
     add_deps('commonlibsse-ng')
 
     local runtime = 'se_ae'
@@ -51,9 +51,9 @@ target('simpleloadscreenplus')
     end
 
     add_rules('commonlibsse-ng.plugin', {
-       name = 'SimpleLoadscreenPlus',
+       name = 'SimpleLoadPlus',
        author = 'Keenan Selbee',
-       description = 'SKSE64 plugin for Simple Loadscreen+.',
+       description = 'SKSE64 plugin for Simple Load+.',
        runtime = runtime
     })
 

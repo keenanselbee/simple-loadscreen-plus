@@ -3,6 +3,7 @@
 #include "pch.h"
 
 #include "input_lock.h"
+#include "load_completion_pause.h"
 #include "settings.h"
 
 #include <cmath>
@@ -13,8 +14,9 @@ namespace
 	constexpr auto kRuntimeStaticEditorID = "SLP_RuntimeLoadScreenStatic"sv;
 	constexpr auto kLoadingMenuOpenReason = "Loading Menu open"sv;
 	constexpr auto kLoadingMenuCloseReason = "Loading Menu close"sv;
+	constexpr auto kBlackLoadScreenModelPath = "meshes\\loadscreen_black.nif"sv;
 
-	SimpleLoadscreenPlus::Settings g_settings;
+	SimpleLoadPlus::Settings g_settings;
 	RE::TESObjectSTAT*             g_runtimeStatic = nullptr;
 	bool                           g_menuSinkRegistered = false;
 	bool                           g_loadingMenuOpen = false;
@@ -54,17 +56,19 @@ namespace
 
 	std::vector<HiddenParticleNode> g_hiddenParticleNodes;
 
-	constexpr std::string_view AspectModeToString(SimpleLoadscreenPlus::AspectMode mode)
+	constexpr std::string_view LoadScreenModeToString(SimpleLoadPlus::LoadScreenMode mode)
 	{
 		switch (mode) {
-		case SimpleLoadscreenPlus::AspectMode::kAuto:
+		case SimpleLoadPlus::LoadScreenMode::kAuto:
 			return "Auto"sv;
-		case SimpleLoadscreenPlus::AspectMode::k16x9:
+		case SimpleLoadPlus::LoadScreenMode::k16x9:
 			return "16x9"sv;
-		case SimpleLoadscreenPlus::AspectMode::k21x9:
+		case SimpleLoadPlus::LoadScreenMode::k21x9:
 			return "21x9"sv;
-		case SimpleLoadscreenPlus::AspectMode::kCustom:
+		case SimpleLoadPlus::LoadScreenMode::kCustom:
 			return "Custom"sv;
+		case SimpleLoadPlus::LoadScreenMode::kBlack:
+			return "Black"sv;
 		default:
 			return "Unknown"sv;
 		}
@@ -83,16 +87,16 @@ namespace
 		return joined;
 	}
 
-	void LogSettings(const SimpleLoadscreenPlus::Settings& settings)
+	void LogSettings(const SimpleLoadPlus::Settings& settings)
 	{
 		logger::info(
-			"Simple Loadscreen+: INI path='{}'",
+			"Simple Load+: INI path='{}'",
 			settings.iniPath.empty() ? "<unknown>" : settings.iniPath.string());
 		logger::info(
-			"Simple Loadscreen+: settings Enabled={} OverrideLoadScreenModel={} AspectMode={} ModelPath16x9='{}' ModelPath21x9='{}' CustomModelPath='{}' DisableTips={} NormalizeTransforms={} ReapplyOnLoadingMenuOpen={}",
+			"Simple Load+: settings Enabled={} OverrideLoadScreenModel={} LoadScreenMode={} ModelPath16x9='{}' ModelPath21x9='{}' CustomModelPath='{}' DisableTips={} NormalizeTransforms={} ReapplyOnLoadingMenuOpen={}",
 			settings.enabled,
 			settings.overrideLoadScreenModel,
-			AspectModeToString(settings.aspectMode),
+			LoadScreenModeToString(settings.loadScreenMode),
 			settings.modelPath16x9,
 			settings.modelPath21x9,
 			settings.customModelPath,
@@ -100,12 +104,16 @@ namespace
 			settings.normalizeTransforms,
 			settings.reapplyOnLoadingMenuOpen);
 		logger::info(
-			"Simple Loadscreen+: particle settings DisableLoadingMenuParticles={} ParticleHideRetries={} ParticleNodeNames='{}'",
+			"Simple Load+: particle settings DisableLoadingMenuParticles={} ParticleHideRetries={} ParticleNodeNames='{}'",
 			settings.disableLoadingMenuParticles,
 			settings.particleHideRetries,
 			JoinStrings(settings.particleNodeNames));
 		logger::info(
-			"Simple Loadscreen+: input lock settings LockLoadingScreenInput={} DisableMouseMove={} DisableThumbsticks={} FilterByUserEvent={} FilteredUserEvents='{}' InputLockDebugLogging={}",
+			"Simple Load+: load-complete pause settings PauseOnLoadComplete={} SkipNewGame={}",
+			settings.pauseOnLoadComplete,
+			settings.skipNewGameLoadCompletePause);
+		logger::info(
+			"Simple Load+: input lock settings LockLoadingScreenInput={} DisableMouseMove={} DisableThumbsticks={} FilterByUserEvent={} FilteredUserEvents='{}' InputLockDebugLogging={}",
 			settings.lockLoadingScreenInput,
 			settings.disableMouseMove,
 			settings.disableThumbsticks,
@@ -143,28 +151,34 @@ namespace
 		return {};
 	}
 
-	void SelectAspectModelPath(SimpleLoadscreenPlus::Settings& settings)
+	void SelectModelPath(SimpleLoadPlus::Settings& settings)
 	{
-		switch (settings.aspectMode) {
-		case SimpleLoadscreenPlus::AspectMode::kCustom:
+		switch (settings.loadScreenMode) {
+		case SimpleLoadPlus::LoadScreenMode::kBlack:
+			settings.selectedModelPath = kBlackLoadScreenModelPath;
+			logger::info(
+				"Simple Load+: load screen mode Black selectedModelPath='{}'",
+				settings.selectedModelPath);
+			return;
+		case SimpleLoadPlus::LoadScreenMode::kCustom:
 			settings.selectedModelPath = settings.customModelPath;
 			logger::info(
-				"Simple Loadscreen+: aspect mode Custom selectedAspect=Custom selectedModelPath='{}'",
+				"Simple Load+: load screen mode Custom selectedModelPath='{}'",
 				settings.selectedModelPath);
 			return;
-		case SimpleLoadscreenPlus::AspectMode::k16x9:
+		case SimpleLoadPlus::LoadScreenMode::k16x9:
 			settings.selectedModelPath = settings.modelPath16x9;
 			logger::info(
-				"Simple Loadscreen+: aspect mode 16x9 selectedAspect=16x9 selectedModelPath='{}'",
+				"Simple Load+: load screen mode 16x9 selectedModelPath='{}'",
 				settings.selectedModelPath);
 			return;
-		case SimpleLoadscreenPlus::AspectMode::k21x9:
+		case SimpleLoadPlus::LoadScreenMode::k21x9:
 			settings.selectedModelPath = settings.modelPath21x9;
 			logger::info(
-				"Simple Loadscreen+: aspect mode 21x9 selectedAspect=21x9 selectedModelPath='{}'",
+				"Simple Load+: load screen mode 21x9 selectedModelPath='{}'",
 				settings.selectedModelPath);
 			return;
-		case SimpleLoadscreenPlus::AspectMode::kAuto:
+		case SimpleLoadPlus::LoadScreenMode::kAuto:
 		default:
 			break;
 		}
@@ -176,7 +190,7 @@ namespace
 		if (!IsValidResolution(resolution.width, resolution.height)) {
 			settings.selectedModelPath = settings.modelPath16x9;
 			logger::warn(
-				"Simple Loadscreen+: aspect detection failed; selectedAspect=16x9 selectedModelPath='{}'",
+				"Simple Load+: aspect detection failed; selectedAspect=16x9 selectedModelPath='{}'",
 				settings.selectedModelPath);
 			return;
 		}
@@ -190,7 +204,7 @@ namespace
 		settings.selectedModelPath = use21x9 ? settings.modelPath21x9 : settings.modelPath16x9;
 
 		logger::info(
-			"Simple Loadscreen+: aspect detection source={} width={} height={} ratio={:.4f} selectedAspect={} selectedModelPath='{}'",
+			"Simple Load+: aspect detection source={} width={} height={} ratio={:.4f} selectedAspect={} selectedModelPath='{}'",
 			resolution.source,
 			resolution.width,
 			resolution.height,
@@ -249,7 +263,7 @@ namespace
 	void LogPatchStats(std::string_view reason, const PatchStats& stats)
 	{
 		logger::info(
-			"Simple Loadscreen+: {} modelOverridden={} transformsNormalized={} tipsCleared={} skippedNull={} skippedMissingNifData={}",
+			"Simple Load+: {} modelOverridden={} transformsNormalized={} tipsCleared={} skippedNull={} skippedMissingNifData={}",
 			reason,
 			stats.modelOverridden,
 			stats.transformsNormalized,
@@ -266,13 +280,13 @@ namespace
 		}
 
 		if (!dataHandler) {
-			logger::critical("Simple Loadscreen+: TESDataHandler is unavailable; cannot create runtime static");
+			logger::critical("Simple Load+: TESDataHandler is unavailable; cannot create runtime static");
 			return false;
 		}
 
 		auto* runtimeStatic = RE::IFormFactory::Create<RE::TESObjectSTAT>();
 		if (!runtimeStatic) {
-			logger::critical("Simple Loadscreen+: failed to create runtime TESObjectSTAT");
+			logger::critical("Simple Load+: failed to create runtime TESObjectSTAT");
 			return false;
 		}
 
@@ -285,11 +299,11 @@ namespace
 		const bool registered = dataHandler->AddFormToDataHandler(runtimeStatic);
 		if (!registered) {
 			logger::warn(
-				"Simple Loadscreen+: failed to register runtime static with TESDataHandler; using held pointer only, formID={:08X}",
+				"Simple Load+: failed to register runtime static with TESDataHandler; using held pointer only, formID={:08X}",
 				runtimeStatic->GetFormID());
 		} else {
 			logger::info(
-				"Simple Loadscreen+: registered runtime static editorID='{}' formID={:08X} model='{}'",
+				"Simple Load+: registered runtime static editorID='{}' formID={:08X} model='{}'",
 				kRuntimeStaticEditorID,
 				runtimeStatic->GetFormID(),
 				g_settings.selectedModelPath);
@@ -307,7 +321,7 @@ namespace
 
 		auto* dataHandler = RE::TESDataHandler::GetSingleton();
 		if (!dataHandler) {
-			logger::warn("Simple Loadscreen+: TESDataHandler is unavailable during {}", reason);
+			logger::warn("Simple Load+: TESDataHandler is unavailable during {}", reason);
 			return;
 		}
 
@@ -329,13 +343,13 @@ namespace
 
 		auto* ui = RE::UI::GetSingleton();
 		if (!ui) {
-			logger::debug("Simple Loadscreen+: UI singleton unavailable during {}", reason);
+			logger::debug("Simple Load+: UI singleton unavailable during {}", reason);
 			return;
 		}
 
 		auto loadingMenu = ui->GetMenu<RE::LoadingMenu>();
 		if (!loadingMenu) {
-			logger::debug("Simple Loadscreen+: Loading Menu unavailable during {}", reason);
+			logger::debug("Simple Load+: Loading Menu unavailable during {}", reason);
 			return;
 		}
 
@@ -409,7 +423,7 @@ namespace
 
 		auto* sceneManager = RE::UI3DSceneManager::GetSingleton();
 		if (!sceneManager) {
-			logger::debug("Simple Loadscreen+: UI3DSceneManager unavailable during {}", reason);
+			logger::debug("Simple Load+: UI3DSceneManager unavailable during {}", reason);
 			return;
 		}
 
@@ -430,7 +444,7 @@ namespace
 		}
 
 		logger::info(
-			"Simple Loadscreen+: {} particle hide rootsVisited={} namesChecked={} matched={} newlyHidden={} alreadyTracked={} coveredByTrackedAncestor={}",
+			"Simple Load+: {} particle hide rootsVisited={} namesChecked={} matched={} newlyHidden={} alreadyTracked={} coveredByTrackedAncestor={}",
 			reason,
 			stats.rootsVisited,
 			stats.namesChecked,
@@ -448,7 +462,7 @@ namespace
 
 		auto* tasks = SKSE::GetTaskInterface();
 		if (!tasks) {
-			logger::warn("Simple Loadscreen+: SKSE task interface unavailable; particle hide retries were not scheduled");
+			logger::warn("Simple Load+: SKSE task interface unavailable; particle hide retries were not scheduled");
 			return;
 		}
 
@@ -490,7 +504,7 @@ namespace
 		}
 
 		logger::info(
-			"Simple Loadscreen+: {} restored loading menu particle nodes restored={}",
+			"Simple Load+: {} restored loading menu particle nodes restored={}",
 			reason,
 			restored);
 
@@ -522,6 +536,10 @@ namespace
 			RE::BSTEventSource<RE::MenuOpenCloseEvent>*)
 			override
 		{
+			if (event) {
+				SimpleLoadPlus::LoadCompletionPause::OnMenuOpenClose(*event);
+			}
+
 			if (!event || event->menuName != RE::LoadingMenu::MENU_NAME) {
 				return RE::BSEventNotifyControl::kContinue;
 			}
@@ -531,8 +549,12 @@ namespace
 					PatchAllLoadScreens(kLoadingMenuOpenReason);
 					PatchLoadingMenuScreens(kLoadingMenuOpenReason);
 				}
+				SimpleLoadPlus::LoadCompletionPause::OnLoadingMenuOpen();
 				BeginLoadingMenuParticleHide();
 			} else {
+				if (!SimpleLoadPlus::LoadCompletionPause::OnLoadingMenuClose()) {
+					return RE::BSEventNotifyControl::kStop;
+				}
 				EndLoadingMenuParticleHide();
 			}
 
@@ -546,46 +568,48 @@ namespace
 
 	void RegisterLoadingMenuSink()
 	{
-		if (g_menuSinkRegistered || (!g_settings.reapplyOnLoadingMenuOpen && !g_settings.disableLoadingMenuParticles)) {
+		if (g_menuSinkRegistered ||
+			(!g_settings.reapplyOnLoadingMenuOpen && !g_settings.disableLoadingMenuParticles && !g_settings.pauseOnLoadComplete)) {
 			return;
 		}
 
 		auto* ui = RE::UI::GetSingleton();
 		if (!ui) {
-			logger::warn("Simple Loadscreen+: UI singleton unavailable; Loading Menu event sink was not registered");
+			logger::warn("Simple Load+: UI singleton unavailable; Loading Menu event sink was not registered");
 			return;
 		}
 
 		ui->AddEventSink(LoadingMenuOpenSink::GetSingleton());
 		g_menuSinkRegistered = true;
-		logger::info("Simple Loadscreen+: registered Loading Menu event sink");
+		logger::info("Simple Load+: registered Loading Menu event sink");
 	}
 
 	void OnDataLoaded()
 	{
-		g_settings = SimpleLoadscreenPlus::LoadSettings();
+		g_settings = SimpleLoadPlus::LoadSettings();
 		LogSettings(g_settings);
 
 		if (!g_settings.enabled) {
-			logger::info("Simple Loadscreen+: disabled by INI");
+			logger::info("Simple Load+: disabled by INI");
 			return;
 		}
 
 		if (g_settings.overrideLoadScreenModel) {
-			SelectAspectModelPath(g_settings);
+			SelectModelPath(g_settings);
 
 			auto* dataHandler = RE::TESDataHandler::GetSingleton();
 			if (!CreateRuntimeStatic(dataHandler)) {
-				logger::warn("Simple Loadscreen+: model override disabled for this session because runtime static creation failed");
+				logger::warn("Simple Load+: model override disabled for this session because runtime static creation failed");
 				g_settings.overrideLoadScreenModel = false;
 			}
 		} else {
-			logger::info("Simple Loadscreen+: load screen model override disabled by INI");
+			logger::info("Simple Load+: load screen model override disabled by INI");
 		}
 
 		PatchAllLoadScreens("DataLoaded"sv);
 		RegisterLoadingMenuSink();
-		SimpleLoadscreenPlus::InputLock::Install(g_settings);
+		SimpleLoadPlus::LoadCompletionPause::Install(g_settings);
+		SimpleLoadPlus::InputLock::Install(g_settings);
 	}
 
 	void SKSEMessageHandler(SKSE::MessagingInterface::Message* message)
@@ -596,6 +620,8 @@ namespace
 
 		if (message->type == SKSE::MessagingInterface::kDataLoaded) {
 			OnDataLoaded();
+		} else if (message->type == SKSE::MessagingInterface::kNewGame) {
+			SimpleLoadPlus::LoadCompletionPause::OnNewGame();
 		}
 	}
 }
@@ -610,12 +636,12 @@ extern "C" DLLEXPORT bool SKSEAPI SKSEPlugin_Load(const SKSE::LoadInterface* sks
 
 	auto* messaging = SKSE::GetMessagingInterface();
 	if (!messaging) {
-		logger::critical("Simple Loadscreen+: failed to load messaging interface");
+		logger::critical("Simple Load+: failed to load messaging interface");
 		return false;
 	}
 
 	if (!messaging->RegisterListener("SKSE", SKSEMessageHandler)) {
-		logger::critical("Simple Loadscreen+: failed to register SKSE message listener");
+		logger::critical("Simple Load+: failed to register SKSE message listener");
 		return false;
 	}
 

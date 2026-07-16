@@ -13,7 +13,7 @@
 #include <fstream>
 #include <optional>
 
-namespace SimpleLoadscreenPlus
+namespace SimpleLoadPlus
 {
 	namespace
 	{
@@ -24,6 +24,7 @@ namespace SimpleLoadscreenPlus
 		constexpr auto kLoadScreenModelSection = "loadscreenmodel"sv;
 		constexpr auto kTipsSection = "tips"sv;
 		constexpr auto kParticlesSection = "particles"sv;
+		constexpr auto kLoadCompletionPauseSection = "loadcompletionpause"sv;
 		constexpr auto kInputLockSection = "inputlock"sv;
 		constexpr std::uint32_t kMaxParticleHideRetries = 10;
 		constexpr std::array kDefaultParticleNodeNames{
@@ -98,24 +99,28 @@ namespace SimpleLoadscreenPlus
 			return std::nullopt;
 		}
 
-		std::optional<AspectMode> ParseAspectMode(std::string value)
+		std::optional<LoadScreenMode> ParseLoadScreenMode(std::string value)
 		{
 			value = ToLower(Trim(std::move(value)));
 
 			if (value == "auto") {
-				return AspectMode::kAuto;
+				return LoadScreenMode::kAuto;
 			}
 
 			if (value == "16x9" || value == "16:9") {
-				return AspectMode::k16x9;
+				return LoadScreenMode::k16x9;
 			}
 
 			if (value == "21x9" || value == "21:9") {
-				return AspectMode::k21x9;
+				return LoadScreenMode::k21x9;
 			}
 
 			if (value == "custom") {
-				return AspectMode::kCustom;
+				return LoadScreenMode::kCustom;
+			}
+
+			if (value == "black") {
+				return LoadScreenMode::kBlack;
 			}
 
 			return std::nullopt;
@@ -166,22 +171,23 @@ namespace SimpleLoadscreenPlus
 				target = *parsed;
 			} else {
 				logger::warn(
-					"Simple Loadscreen+: invalid boolean value for {}='{}' in simpleloadscreenplus.ini; using default {}",
+					"Simple Load+: invalid boolean value for {}='{}' in simpleloadplus.ini; using default {}",
 					key,
 					rawValue,
 					target);
 			}
 		}
 
-		void ApplyAspectMode(std::string_view rawValue, AspectMode& target)
+		void ApplyLoadScreenMode(std::string_view key, std::string_view rawValue, LoadScreenMode& target)
 		{
-			if (const auto parsed = ParseAspectMode(std::string(rawValue))) {
+			if (const auto parsed = ParseLoadScreenMode(std::string(rawValue))) {
 				target = *parsed;
 			} else {
 				logger::warn(
-					"Simple Loadscreen+: invalid AspectMode='{}' in simpleloadscreenplus.ini; using Auto",
+					"Simple Load+: invalid {}='{}' in simpleloadplus.ini; using Auto",
+					key,
 					rawValue);
-				target = AspectMode::kAuto;
+				target = LoadScreenMode::kAuto;
 			}
 		}
 
@@ -191,7 +197,7 @@ namespace SimpleLoadscreenPlus
 				target = *parsed;
 			} else {
 				logger::warn(
-					"Simple Loadscreen+: invalid integer value for {}='{}' in simpleloadscreenplus.ini; using default {}",
+					"Simple Load+: invalid integer value for {}='{}' in simpleloadplus.ini; using default {}",
 					key,
 					rawValue,
 					target);
@@ -219,7 +225,7 @@ namespace SimpleLoadscreenPlus
 				buffer.resize(buffer.size() * 2, L'\0');
 			}
 
-			logger::warn("Simple Loadscreen+: failed to resolve plugin DLL path; falling back to Data-relative INI path");
+			logger::warn("Simple Load+: failed to resolve plugin DLL path; falling back to Data-relative INI path");
 			return {};
 		}
 
@@ -227,10 +233,10 @@ namespace SimpleLoadscreenPlus
 		{
 			const auto dllPath = GetDllPath();
 			if (!dllPath.empty()) {
-				return dllPath.parent_path() / L"simpleloadscreenplus.ini";
+				return dllPath.parent_path() / L"simpleloadplus.ini";
 			}
 
-			return std::filesystem::path(L"Data") / L"SKSE" / L"Plugins" / L"simpleloadscreenplus.ini";
+			return std::filesystem::path(L"Data") / L"SKSE" / L"Plugins" / L"simpleloadplus.ini";
 		}
 
 		void ApplySetting(Settings& settings, std::string_view section, std::string key, std::string value)
@@ -242,8 +248,8 @@ namespace SimpleLoadscreenPlus
 				ApplyBool("Enabled"sv, value, settings.enabled);
 			} else if (section == kLoadScreenModelSection && key == "overrideloadscreenmodel") {
 				ApplyBool("OverrideLoadScreenModel"sv, value, settings.overrideLoadScreenModel);
-			} else if (section == kLoadScreenModelSection && key == "aspectmode") {
-				ApplyAspectMode(value, settings.aspectMode);
+			} else if (section == kLoadScreenModelSection && key == "loadscreenmode") {
+				ApplyLoadScreenMode("LoadScreenMode"sv, value, settings.loadScreenMode);
 			} else if (section == kLoadScreenModelSection && key == "modelpath16x9") {
 				settings.modelPath16x9 = value;
 			} else if (section == kLoadScreenModelSection && key == "modelpath21x9") {
@@ -262,6 +268,10 @@ namespace SimpleLoadscreenPlus
 				ApplyUInt("ParticleHideRetries"sv, value, settings.particleHideRetries);
 			} else if (section == kParticlesSection && key == "particlenodenames") {
 				settings.particleNodeNames = ParseStringList(std::move(value));
+			} else if (section == kLoadCompletionPauseSection && key == "pauseonloadcomplete") {
+				ApplyBool("PauseOnLoadComplete"sv, value, settings.pauseOnLoadComplete);
+			} else if (section == kLoadCompletionPauseSection && key == "skipnewgame") {
+				ApplyBool("SkipNewGame"sv, value, settings.skipNewGameLoadCompletePause);
 			} else if (section == kInputLockSection && key == "lockloadingscreeninput") {
 				ApplyBool("LockLoadingScreenInput"sv, value, settings.lockLoadingScreenInput);
 			} else if (section == kInputLockSection && key == "disablemousemove") {
@@ -288,21 +298,21 @@ namespace SimpleLoadscreenPlus
 
 			if (settings.modelPath16x9.empty()) {
 				logger::warn(
-					"Simple Loadscreen+: ModelPath16x9 is empty in simpleloadscreenplus.ini; using default '{}'",
+					"Simple Load+: ModelPath16x9 is empty in simpleloadplus.ini; using default '{}'",
 					kDefaultModelPath16x9);
 				settings.modelPath16x9 = std::string(kDefaultModelPath16x9);
 			}
 
 			if (settings.modelPath21x9.empty()) {
 				logger::warn(
-					"Simple Loadscreen+: ModelPath21x9 is empty in simpleloadscreenplus.ini; using default '{}'",
+					"Simple Load+: ModelPath21x9 is empty in simpleloadplus.ini; using default '{}'",
 					kDefaultModelPath21x9);
 				settings.modelPath21x9 = std::string(kDefaultModelPath21x9);
 			}
 
 			if (settings.customModelPath.empty()) {
 				logger::warn(
-					"Simple Loadscreen+: CustomModelPath is empty in simpleloadscreenplus.ini; using default '{}'",
+					"Simple Load+: CustomModelPath is empty in simpleloadplus.ini; using default '{}'",
 					kDefaultCustomModelPath);
 				settings.customModelPath = std::string(kDefaultCustomModelPath);
 			}
@@ -311,19 +321,19 @@ namespace SimpleLoadscreenPlus
 
 			if (settings.particleHideRetries > kMaxParticleHideRetries) {
 				logger::warn(
-					"Simple Loadscreen+: ParticleHideRetries={} exceeds maximum {}; clamping",
+					"Simple Load+: ParticleHideRetries={} exceeds maximum {}; clamping",
 					settings.particleHideRetries,
 					kMaxParticleHideRetries);
 				settings.particleHideRetries = kMaxParticleHideRetries;
 			}
 
 			if (settings.particleNodeNames.empty()) {
-				logger::warn("Simple Loadscreen+: ParticleNodeNames is empty in simpleloadscreenplus.ini; using defaults");
+				logger::warn("Simple Load+: ParticleNodeNames is empty in simpleloadplus.ini; using defaults");
 				settings.particleNodeNames = ToStringVector(kDefaultParticleNodeNames);
 			}
 
 			if (settings.filteredUserEvents.empty()) {
-				logger::warn("Simple Loadscreen+: FilteredUserEvents is empty in simpleloadscreenplus.ini; using defaults");
+				logger::warn("Simple Load+: FilteredUserEvents is empty in simpleloadplus.ini; using defaults");
 				settings.filteredUserEvents = ToStringVector(kDefaultFilteredUserEvents);
 			}
 		}
@@ -337,7 +347,7 @@ namespace SimpleLoadscreenPlus
 		std::ifstream input(settings.iniPath);
 		if (!input.is_open()) {
 			logger::warn(
-				"Simple Loadscreen+: simpleloadscreenplus.ini not found at '{}' (using defaults)",
+				"Simple Load+: simpleloadplus.ini not found at '{}' (using defaults)",
 				settings.iniPath.string());
 			Validate(settings);
 			return settings;
